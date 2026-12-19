@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual pet game: clickable mockup</title>
+<style>
+:root{--bg:#FFF4E8;--ink:#2D2A32;--soft:#6B6573;--card:#fff;--accent:#FF7A59;--accent2:#5B8DEF;--good:#3DBE6B;--low:#F38B2B;--line:#EADFD3;--red:#E5484D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F3E6D8;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.phone{max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{display:none;flex-direction:column;min-height:100vh;min-height:100dvh;padding:16px 18px 24px}
+.screen.on{display:flex}
+h1{font-size:30px;margin:8px 0 4px;text-align:center}
+h2{font-size:22px;margin:4px 0}
+.sub{color:var(--soft);text-align:center;margin:0 0 8px;font-size:15px}
+.big{min-height:56px;border-radius:28px;background:var(--accent);color:#fff;font-weight:700;font-size:19px;padding:0 24px;box-shadow:0 4px 0 #D9573A;width:100%}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #D9573A}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.big:disabled{opacity:.45}
+.link{min-height:44px;color:var(--accent2);font-weight:600;font-size:16px;padding:0 10px}
+.spacer{flex:1}
+.pup{display:block;margin:0 auto}
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-end}
+/* welcome */
+.welcome .pupwrap{margin:30px 0 20px}
+.badge{display:inline-block;background:#fff;border:2px dashed var(--line);border-radius:12px;padding:2px 10px;font-size:12px;color:var(--soft)}
+/* maker */
+.steps{display:flex;gap:4px;margin:4px 0 8px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-height:48px;min-width:44px;padding:0 18px;border-radius:24px;background:#fff;border:3px solid var(--line);font-weight:600;font-size:16px}
+.chip.sel{border-color:var(--accent);background:#FFE9E1}
+.sw{width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.sel{box-shadow:0 0 0 4px var(--accent)}
+.persona{width:100%;text-align:left;padding:12px 16px;border-radius:18px}
+.persona small{display:block;font-weight:400;color:var(--soft);font-size:14px;margin-top:2px}
+.navrow{display:flex;gap:12px;margin-top:10px}
+.navrow .big{flex:1}
+.field{width:100%;min-height:52px;border-radius:16px;border:3px solid var(--line);padding:0 14px;font-size:20px;background:#fff;text-align:center}
+.field:focus{outline:none;border-color:var(--accent2)}
+.err{color:var(--red);font-size:14px;text-align:center;min-height:20px;margin:6px 0 0}
+/* home */
+.top{display:flex;align-items:center;gap:10px}
+.top h2{flex:1}
+.coins{display:flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:6px 12px;font-weight:700;border:2px solid var(--line)}
+.coin{display:inline-block;width:18px;height:18px;border-radius:50%;background:#F5C518;box-shadow:inset 0 0 0 3px #E0A800;vertical-align:-3px}
+.gear{width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:24px;line-height:1}
+.bar{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:15px}
+.bar .lab{width:96px;white-space:nowrap}
+.bar .track{flex:1;height:16px;border-radius:8px;background:#fff;border:2px solid var(--line);overflow:hidden}
+.bar .fill{height:100%;background:var(--good);border-radius:6px;transition:width .4s}
+.bar.low .fill{background:var(--low)}
+.bar .num{width:52px;text-align:right}
+.bar.low .num::before{content:"\26A0\FE0F ";font-size:13px}
+.room{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:300px}
+.pupbtn{border-radius:40px;padding:0}
+.pupbtn:focus-visible{outline:3px solid var(--accent2)}
+.bubble{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 14px;font-weight:700;border:2px solid var(--line);opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+.bubble.on{opacity:1}
+.float{position:absolute;font-weight:800;font-size:22px;pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-60px)}}
+.actions{display:flex;gap:10px}
+.act{flex:1;min-height:72px;border-radius:22px;background:#fff;border:3px solid var(--line);font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 var(--line)}
+.act span{font-size:26px}
+/* tray + dialogs */
+.veil{position:fixed;inset:0;background:rgba(45,42,50,.35);display:none;z-index:5}
+.veil.on{display:block}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-radius:26px 26px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));display:none;z-index:6}
+.sheet.on{display:block}
+.sheet .row{display:flex;gap:10px;overflow-x:auto;padding:8px 0}
+.item{min-width:96px;min-height:104px;border-radius:18px;border:3px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:14px;padding:6px}
+.item span{font-size:34px}
+.item small{color:var(--soft);font-weight:400}
+.item:disabled{opacity:.4}
+.hint{color:var(--soft);font-size:14px;text-align:center;margin:4px 0}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.x{width:44px;height:44px;border-radius:50%;background:var(--bg);font-size:20px}
+.dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 48px);max-width:360px;background:#fff;border-radius:24px;padding:22px;z-index:6;display:none;text-align:center}
+.dialog.on{display:block}
+.dialog p{margin:6px 0 16px;color:var(--soft)}
+.dialog .big{margin-top:10px}
+.big.danger{background:var(--red);box-shadow:0 4px 0 #B8353A}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:18px;font-weight:600;z-index:7;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:90%}
+.toast.on{opacity:1}
+/* shop + settings */
+.back{min-height:44px;font-weight:700;color:var(--accent2);font-size:17px;padding:0 6px}
+.tabs{display:flex;background:#fff;border-radius:22px;padding:4px;border:2px solid var(--line);margin:10px 0}
+.tabs button{flex:1;min-height:44px;border-radius:18px;font-weight:700}
+.tabs button.sel{background:var(--accent);color:#fff}
+.card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px;margin-bottom:10px;border:2px solid var(--line)}
+.card .pic{font-size:38px;width:52px;text-align:center}
+.card .info{flex:1}
+.card .info b{display:block}
+.card .info small{color:var(--soft)}
+.buy{min-height:44px;min-width:92px;border-radius:22px;background:var(--accent2);color:#fff;font-weight:700;padding:0 12px}
+.buy:disabled{background:#C9CDD6}
+.owned{min-width:92px;text-align:center;font-weight:700;color:var(--good)}
+.set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:8px 16px;margin-bottom:10px;border:2px solid var(--line);min-height:60px;font-weight:600}
+.tog{width:60px;height:36px;border-radius:18px;background:#D6D0C8;position:relative;transition:background .2s}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on{background:var(--good)}
+.tog.on::after{left:28px}
+/* mockup-only helper */
+.mk{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;background:#2D2A32;color:#fff;border-radius:22px;min-height:44px;padding:0 14px;font-size:13px;font-weight:700;opacity:.85}
+.mkpanel{position:fixed;right:10px;bottom:62px;z-index:8;background:#2D2A32;color:#fff;border-radius:18px;padding:10px;display:none;width:230px}
+.mkpanel.on{display:block}
+.mkpanel p{margin:2px 4px 8px;font-size:12px;opacity:.8}
+.mkpanel button{display:block;width:100%;min-height:40px;text-align:left;color:#fff;padding:0 8px;border-radius:10px;font-size:14px}
+.mkpanel button:active{background:#4a4552}
+/* puppy animation */
+.tail{transform-box:fill-box;transform-origin:0% 100%}
+.wag .tail{animation:wag .18s 4 alternate}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.idle{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sleepy-idle{animation:bob 4s ease-in-out infinite}
+.cheeky-idle{animation:tilt 3s ease-in-out infinite}
+@keyframes tilt{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-5deg)}90%{transform:rotate(5deg)}}
+.hop{animation:hop .45s 2}
+@keyframes hop{50%{transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- 1. WELCOME -->
+<section class="screen welcome" id="s-welcome">
+  <div class="spacer"></div>
+  <div style="text-align:center"><span class="badge">Game name to be decided</span></div>
+  <h1>Your Puppy</h1>
+  <p class="sub">Make a puppy that's all yours, then look after it.</p>
+  <div class="pupwrap" id="welcomePup"></div>
+  <div class="spacer"></div>
+  <button class="big" onclick="startMaker()">Make your puppy</button>
+</section>
+
+<!-- 2. PUPPY MAKER -->
+<section class="screen" id="s-maker">
+  <div class="steps" id="steps"></div>
+  <p class="sub" id="stepLabel"></p>
+  <div class="stage" id="makerPup" style="min-height:220px"></div>
+  <h2 id="stepTitle" style="text-align:center"></h2>
+  <div class="opts" id="opts"></div>
+  <div class="spacer"></div>
+  <div style="text-align:center"><button class="link" onclick="surprise()">&#127922; Surprise me</button></div>
+  <div class="navrow">
+    <button class="big alt" onclick="stepBack()">Back</button>
+    <button class="big" id="nextBtn" onclick="stepNext()">Next</button>
+  </div>
+</section>
+
+<!-- 3. HOME -->
+<section class="screen" id="s-home">
+  <div class="top">
+    <h2 id="homeName"></h2>
+    <div class="coins" aria-label="Coins"><span class="coin"></span><span id="coinCount">20</span></div>
+    <button class="gear" aria-label="Settings" onclick="go('settings')">&#9881;&#65039;</button>
+  </div>
+  <div class="bar" id="barFull"><span class="lab">&#129379; Fullness</span><div class="track"><div class="fill"></div></div><span class="num"></span></div>
+  <div class="bar" id="barHappy"><span class="lab">&#10084;&#65039; Happiness</span><div class="track"><div class="fill"></div></div><span class="num"></span></div>
+  <div class="room" id="room">
+    <div class="bubble" id="bubble"></div>
+    <button class="pupbtn" id="pupBtn" onclick="pat(event)"></button>
+  </div>
+  <div class="actions">
+    <button class="act" onclick="openTray('feed')"><span>&#129379;</span>Feed</button>
+    <button class="act" onclick="openTray('play')"><span>&#127934;</span>Play</button>
+    <button class="act" onclick="go('shop')"><span>&#128717;&#65039;</span>Shop</button>
+  </div>
+</section>
+
+<!-- 4. SHOP -->
+<section class="screen" id="s-shop">
+  <div class="top">
+    <button class="back" onclick="go('home')">&#8249; Home</button>
+    <h2 style="text-align:center">Shop</h2>
+    <div class="coins"><span class="coin"></span><span id="shopCoins">20</span></div>
+  </div>
+  <div class="tabs"><button id="tabT" class="sel" onclick="shopTab='treat';renderShop()">Treats</button><button id="tabY" onclick="shopTab='toy';renderShop()">Toys</button></div>
+  <p class="hint" id="shopHint"></p>
+  <div id="shopList"></div>
+</section>
+
+<!-- 5. SETTINGS -->
+<section class="screen" id="s-settings">
+  <div class="top"><button class="back" onclick="go('home')">&#8249; Home</button><h2 style="text-align:center">Settings</h2><div style="width:70px"></div></div>
+  <div style="height:12px"></div>
+  <div class="set">Sound<button class="tog on" role="switch" aria-checked="true" aria-label="Sound" onclick="tog(this)"></button></div>
+  <div class="set">Music<button class="tog on" role="switch" aria-checked="true" aria-label="Music" onclick="tog(this)"></button></div>
+  <div class="set" style="flex-direction:column;align-items:stretch;padding:12px 16px">
+    <span>Rename puppy</span>
+    <div style="display:flex;gap:8px;margin-top:8px"><input class="field" id="renameIn" maxlength="12" style="font-size:17px;text-align:left"><button class="buy" onclick="rename()">Save</button></div>
+    <p class="err" id="renameErr"></p>
+  </div>
+  <div class="spacer"></div>
+  <button class="big alt" style="color:var(--red)" onclick="dlg('d1')">Start over</button>
+</section>
+
+<!-- trays and dialogs -->
+<div class="veil" id="veil" onclick="closeAll()"></div>
+<div class="sheet" id="tray">
+  <div class="shead"><h2 id="trayTitle"></h2><button class="x" aria-label="Close" onclick="closeAll()">&#10005;</button></div>
+  <div class="row" id="trayRow"></div>
+  <p class="hint" id="trayHint"></p>
+</div>
+<div class="dialog" id="d1"><h2>Start over?</h2><p>You'll go back to making a new puppy.</p><button class="big danger" onclick="dlg('d2')">Yes, start over</button><button class="big alt" onclick="closeAll()">Cancel</button></div>
+<div class="dialog" id="d2"><h2>Are you sure?</h2><p id="d2text"></p><button class="big danger" id="delBtn" onclick="startOver()"></button><button class="big alt" id="keepBtn" onclick="closeAll()"></button></div>
+<div class="toast" id="toast"></div>
+
+<!-- mockup-only helper, not part of the app -->
+<button class="mk" onclick="document.getElementById('mkp').classList.toggle('on')">Mockup tools</button>
+<div class="mkpanel" id="mkp">
+  <p>Only in this mockup, to see other states. Not part of the app.</p>
+  <button onclick="demo('low')">Make levels low (hours away)</button>
+  <button onclick="demo('nap')">Make the puppy nap</button>
+  <button onclick="demo('limit')">Use up today's 60 coins</button>
+  <button onclick="demo('rich')">Add 50 coins</button>
+  <button onclick="demo('reset')">Start the mockup again</button>
+</div>
+</div>
+
+<script>
+const BREEDS=[["Cavalier","cav"],["Labrador","lab"],["Husky","husky"]];
+const COATS=[["Golden","#E8B25E"],["Chocolate","#8A5A3B"],["Ruby","#C0643F"],["Cream","#F2E1BD"],["Grey","#A3ABB4"],["Charcoal","#62666E"]];
+const EYES=[["Brown","#6B3F22"],["Blue","#3E86D6"],["Green","#3E9E5A"],["Amber","#D38A1F"]];
+const EARS=["Floppy","Pointy","Round"];
+const SIZES=[["Small",.8],["Medium",.92],["Big",1.04]];
+const COLLARS=[["Red","#E5484D"],["Orange","#F38B2B"],["Yellow","#F5C518"],["Green","#3DBE6B"],["Teal","#1FB5B0"],["Blue","#3B7DDD"],["Purple","#8E5BD9"],["Pink","#F06BAA"]];
+const PERS=[["Playful","Loves toys: every play makes it extra happy."],["Sleepy","Naps sometimes, and gets sad a little slower."],["Cheeky","Sometimes does a trick when you pat it, for a bonus coin."]];
+const NAMES=["Biscuit","Waffles","Mochi","Teddy","Maple","Nugget","Rosie","Pepper","Mr Biscuit","Bear","Luna","Pip"];
+const STEPS=[["Breed","breed"],["Coat colour","coat"],["Eye colour","eye"],["Ear shape","ear"],["Size","size"],["Collar colour","collar"],["Personality","pers"],["Name","name"]];
+const SHOP=[
+ {id:"biscuit",t:"treat",n:"Biscuit",e:"&#127850;",p:5,f:15,h:5,d:"+15 fullness, +5 happiness"},
+ {id:"bone",t:"treat",n:"Bone",e:"&#129460;",p:10,f:10,h:15,d:"+10 fullness, +15 happiness"},
+ {id:"pupcake",t:"treat",n:"Pupcake",e:"&#129473;",p:20,f:25,h:25,d:"+25 fullness, +25 happiness"},
+ {id:"duck",t:"toy",n:"Squeaky duck",e:"&#129414;",p:15,h:20,d:"Play gives +20 happiness"},
+ {id:"rope",t:"toy",n:"Rope tug",e:"&#129698;",p:25,h:25,d:"Play gives +25 happiness"},
+ {id:"frisbee",t:"toy",n:"Frisbee",e:"&#129359;",p:40,h:30,d:"Play gives +30 happiness"}];
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let P,S,step=0,shopTab="treat",limitShown=false;
+function fresh(){P={breed:0,coat:0,eye:0,ear:0,size:1,collar:0,pers:0,name:""};S={full:80,happy:80,coins:20,today:0,bag:{biscuit:0,bone:0,pupcake:0},toys:{},nap:false};step=0;limitShown=false}
+fresh();
+const $=id=>document.getElementById(id);
+function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return"rgb("+f(r)+","+f(g)+","+f(b)+")"}
+
+function puppy(p,mood,w){
+ const coat=COATS[p.coat][1],dk=shade(coat,-.22),lt=shade(coat,.55),eye=EYES[p.eye][1],col=COLLARS[p.collar][1],s=SIZES[p.size][1],br=BREEDS[p.breed][1],ink="#3A2E2A";
+ let g="";
+ // tail
+ g+=br=="husky"?`<path class="tail" d="M140 150 C168 140 170 110 150 104 C160 120 150 132 136 138Z" fill="${coat}" stroke="${dk}" stroke-width="3"/>`
+   :`<path class="tail" d="M140 148 Q162 140 160 118" fill="none" stroke="${coat}" stroke-width="${br=='cav'?12:10}" stroke-linecap="round"/>`;
+ // body + legs
+ g+=`<ellipse cx="100" cy="150" rx="46" ry="30" fill="${coat}"/>`;
+ if(br!="lab")g+=`<ellipse cx="100" cy="156" rx="24" ry="18" fill="${lt}"/>`;
+ g+=`<rect x="74" y="158" width="18" height="28" rx="9" fill="${coat}"/><rect x="108" y="158" width="18" height="28" rx="9" fill="${coat}"/>`;
+ g+=`<ellipse cx="83" cy="184" rx="11" ry="6" fill="${lt}"/><ellipse cx="117" cy="184" rx="11" ry="6" fill="${lt}"/>`;
+ // ears behind head
+ const ear=p.ear;
+ if(ear==1)g+=`<path d="M64 78 L70 30 L96 60Z" fill="${dk}"/><path d="M136 78 L130 30 L104 60Z" fill="${dk}"/><path d="M70 68 L73 42 L88 60Z" fill="#F4A6A6"/><path d="M130 68 L127 42 L112 60Z" fill="#F4A6A6"/>`;
+ if(ear==2)g+=`<circle cx="68" cy="60" r="17" fill="${dk}"/><circle cx="132" cy="60" r="17" fill="${dk}"/><circle cx="68" cy="60" r="9" fill="#F4A6A6"/><circle cx="132" cy="60" r="9" fill="#F4A6A6"/>`;
+ // head
+ const rx=br=="lab"?43:br=="husky"?40:38,ry=br=="lab"?37:38;
+ g+=`<ellipse cx="100" cy="90" rx="${rx}" ry="${ry}" fill="${coat}"/>`;
+ // markings
+ if(br=="cav")g+=`<path d="M94 54 Q100 50 106 54 L104 96 L96 96Z" fill="${lt}"/>`;
+ if(br=="husky")g+=`<path d="M62 96 Q66 70 88 78 Q100 92 112 78 Q134 70 138 96 Q136 126 100 128 Q64 126 62 96Z" fill="${lt}"/><ellipse cx="86" cy="72" rx="6" ry="4" fill="${lt}"/><ellipse cx="114" cy="72" rx="6" ry="4" fill="${lt}"/>`;
+ // muzzle
+ g+=`<ellipse cx="100" cy="106" rx="${br=='lab'?22:19}" ry="14" fill="${br=='lab'?shade(coat,.3):lt}"/>`;
+ // eyes
+ if(mood=="nap")g+=`<path d="M78 90 Q86 96 94 90" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M106 90 Q114 96 122 90" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+ else{g+=`<circle cx="86" cy="88" r="9" fill="${eye}"/><circle cx="114" cy="88" r="9" fill="${eye}"/><circle cx="86" cy="89" r="4.5" fill="#1E1A1A"/><circle cx="114" cy="89" r="4.5" fill="#1E1A1A"/><circle cx="89" cy="85" r="2.6" fill="#fff"/><circle cx="117" cy="85" r="2.6" fill="#fff"/>`;
+  if(mood=="droopy")g+=`<path d="M77 80 L94 75" stroke="${dk}" stroke-width="3" stroke-linecap="round"/><path d="M123 80 L106 75" stroke="${dk}" stroke-width="3" stroke-linecap="round"/>`;}
+ // nose, mouth, cheeks
+ g+=`<ellipse cx="100" cy="100" rx="7" ry="5" fill="${ink}"/>`;
+ g+=mood=="droopy"?`<path d="M91 115 Q100 109 109 115" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`
+   :`<path d="M90 108 Q95 114 100 108 Q105 114 110 108" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>${mood=='nap'?'':`<path d="M96 112 Q100 122 104 112Z" fill="#F07A8C"/>`}`;
+ g+=`<circle cx="74" cy="104" r="6" fill="#F49AA8" opacity=".45"/><circle cx="126" cy="104" r="6" fill="#F49AA8" opacity=".45"/>`;
+ // floppy ears over head
+ if(ear==0){const ly=br=="cav"?36:28;g+=`<ellipse cx="58" cy="${94+(br=='cav'?6:0)}" rx="14" ry="${ly}" fill="${dk}" transform="rotate(14 58 90)"/><ellipse cx="142" cy="${94+(br=='cav'?6:0)}" rx="14" ry="${ly}" fill="${dk}" transform="rotate(-14 142 90)"/>`;}
+ // collar
+ g+=`<rect x="70" y="122" width="60" height="10" rx="5" fill="${col}"/><circle cx="100" cy="138" r="6" fill="${p.collar==2?'#C9CED6':'#F5C518'}"/>`;
+ if(mood=="nap")g+=`<text x="140" y="50" font-size="22" font-weight="800" fill="#5B8DEF">z</text><text x="154" y="34" font-size="16" font-weight="800" fill="#5B8DEF">z</text>`;
+ return `<svg class="pup" width="${w}" height="${w}" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 192) scale(${s}) translate(-100 -192)">${g}</g></svg>`;
+}
+
+function go(n){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));$("s-"+n).classList.add("on");closeAll();if(n=="home")renderHome();if(n=="shop")renderShop();if(n=="settings"){$("renameIn").value=P.name;$("renameErr").textContent="";}window.scrollTo(0,0)}
+function startMaker(){step=0;renderMaker();go("maker")}
+
+function renderMaker(){
+ const [title,key]=STEPS[step];
+ $("steps").innerHTML=STEPS.map((x,i)=>`<i class="${i<=step?'done':''}"></i>`).join("");
+ $("stepLabel").textContent=`Step ${step+1} of 8`;
+ $("stepTitle").textContent=key=="name"?"Name your puppy":"Pick "+(/^[aeiou]/i.test(title)?"an ":"a ")+title.toLowerCase();
+ $("makerPup").innerHTML=puppy(P,"happy",210);
+ let h="";
+ const chips=(list,k)=>list.map((x,i)=>`<button class="chip ${P[k]==i?'sel':''}" onclick="pick('${k}',${i})">${Array.isArray(x)?x[0]:x}</button>`).join("");
+ const sws=(list,k)=>list.map((x,i)=>`<button class="sw ${P[k]==i?'sel':''}" style="background:${x[1]}" aria-label="${x[0]}" title="${x[0]}" onclick="pick('${k}',${i})"></button>`).join("");
+ if(key=="breed")h=chips(BREEDS,"breed");
+ if(key=="coat")h=sws(COATS,"coat");
+ if(key=="eye")h=sws(EYES,"eye");
+ if(key=="ear")h=chips(EARS,"ear");
+ if(key=="size")h=chips(SIZES,"size");
+ if(key=="collar")h=sws(COLLARS,"collar");
+ if(key=="pers")h=PERS.map((x,i)=>`<button class="chip persona ${P.pers==i?'sel':''}" onclick="pick('pers',${i})">${x[0]}<small>${x[1]}</small></button>`).join("");
+ if(key=="name")h=`<input class="field" id="nameIn" maxlength="12" placeholder="e.g. Biscuit" value="${esc(P.name)}" oninput="P.name=this.value;nameCheck()"><p class="err" id="nameErr" style="width:100%"></p>`;
+ if(["coat","eye","collar"].includes(key))h+=`<p class="hint" style="width:100%">${(key=="coat"?COATS:key=="eye"?EYES:COLLARS)[P[key]][0]}</p>`;
+ $("opts").innerHTML=h;
+ if(key=="name")nameCheck();else{$("nextBtn").textContent="Next";$("nextBtn").disabled=false;}
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function nameErr(raw){const n=raw.trim();if(!n)return"Give your puppy a name.";if(n.length>12)return"12 letters at most.";if(!/^[A-Za-z0-9 '\u2019\-\u00C0-\u017F]+$/.test(n))return"Letters, numbers, spaces, - and ' only (no emoji).";return""}
+function nameCheck(){const e=nameErr(P.name);$("nameErr").textContent=P.name&&e?e:"";$("nextBtn").disabled=!!e;$("nextBtn").textContent=e?"Meet your puppy!":`Meet ${P.name.trim()}!`}
+function pick(k,i){P[k]=i;renderMaker()}
+function stepBack(){if(step==0){go("welcome");return}step--;renderMaker()}
+function stepNext(){if(step<7){step++;renderMaker();return}P.name=P.name.trim();S.nap=false;go("home");react("Hi! I'm "+P.name+"!","hop")}
+function surprise(){const r=n=>Math.floor(Math.random()*n);P={breed:r(3),coat:r(6),eye:r(4),ear:r(3),size:r(3),collar:r(8),pers:r(3),name:NAMES[r(NAMES.length)]};step=7;renderMaker()}
+
+function mood(){return S.nap?"nap":(S.full<50||S.happy<50)?"droopy":"happy"}
+function renderHome(){
+ $("homeName").textContent=P.name;$("coinCount").textContent=S.coins;
+ bar("barFull",S.full);bar("barHappy",S.happy);
+ const per=PERS[P.pers][0],b=$("pupBtn");
+ b.innerHTML=puppy(P,mood(),250);
+ b.className="pupbtn "+(RM?"":per=="Sleepy"||S.nap?"sleepy-idle":per=="Cheeky"?"cheeky-idle":"idle");
+ b.setAttribute("aria-label",`${P.name}, ${per.toLowerCase()} ${BREEDS[P.breed][0]}${S.nap?', napping':''}. Double tap to pat.`);
+}
+function bar(id,v){const e=$(id);e.querySelector(".fill").style.width=v+"%";e.querySelector(".num").textContent=v;e.classList.toggle("low",v<50)}
+function react(text,anim){const bb=$("bubble");bb.textContent=text;bb.classList.add("on");clearTimeout(bb.t);bb.t=setTimeout(()=>bb.classList.remove("on"),1500);
+ const b=$("pupBtn");if(RM)return;b.classList.remove("wag","hop");void b.offsetWidth;b.classList.add(anim||"wag");setTimeout(()=>b.classList.remove(anim||"wag"),900)}
+function floatUp(txt,color){const f=document.createElement("div");f.className="float";f.textContent=txt;f.style.color=color||"#E0A800";f.style.left=(45+Math.random()*10)+"%";f.style.top="40%";$("room").appendChild(f);setTimeout(()=>f.remove(),1000)}
+function earn(n){const room=60-S.today;if(room<=0){limitMsg();return 0}const got=Math.min(n,room);S.coins+=got;S.today+=got;if(got)floatUp("+"+got+" coin"+(got>1?"s":""));if(S.today>=60)setTimeout(limitMsg,700);return got}
+function limitMsg(){if(limitShown)return;limitShown=true;toast("Come back tomorrow for more coins!")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+function add(k,n){S[k]=Math.min(100,S[k]+n)}
+
+function pat(ev){
+ if(S.nap){S.nap=false;renderHome();react("*yawn* Oh, hi!","hop");return}
+ const was=S.happy;add("happy",5);floatUp("\u2764\uFE0F","#E5484D");
+ let trick=false;
+ if(PERS[P.pers][0]=="Cheeky"&&Math.random()<.35)trick=true;
+ if(was<90)earn(1);
+ if(trick){react("Rolls over! Ta-da!","hop");earn(1)}else react("*wag wag*","wag");
+ renderHome();
+}
+function openTray(kind){
+ closeAll();$("veil").classList.add("on");$("tray").classList.add("on");
+ let h="",hint="";
+ if(kind=="feed"){
+  $("trayTitle").textContent="Feed";
+  h+=`<button class="item" ${S.full>=100?"disabled":""} onclick="feed('kibble')"><span>&#129379;</span>Kibble<small>${S.full>=100?"Not hungry right now":"Free"}</small></button>`;
+  SHOP.filter(x=>x.t=="treat"&&S.bag[x.id]>0).forEach(x=>h+=`<button class="item" ${S.full>=100&&S.happy>=100?"disabled":""} onclick="feed('${x.id}')"><span>${x.e}</span>${x.n}<small>x${S.bag[x.id]}</small></button>`);
+  if(!SHOP.some(x=>x.t=="treat"&&S.bag[x.id]>0))hint="Buy treats in the Shop";
+ }else{
+  $("trayTitle").textContent="Play";
+  h+=`<button class="item" onclick="play('ball')"><span>&#127934;</span>Ball<small>Yours</small></button>`;
+  SHOP.filter(x=>x.t=="toy"&&S.toys[x.id]).forEach(x=>h+=`<button class="item" onclick="play('${x.id}')"><span>${x.e}</span>${x.n}</button>`);
+  if(!Object.keys(S.toys).length)hint="Buy more toys in the Shop";
+ }
+ $("trayRow").innerHTML=h;$("trayHint").textContent=hint;
+}
+function wake(then){if(!S.nap){then();return}S.nap=false;renderHome();react("*big stretch*","hop");setTimeout(then,900)}
+function feed(id){closeAll();wake(()=>{
+ const f0=S.full,h0=S.happy;
+ if(id=="kibble"){add("full",20);react("Yum, kibble!","hop")}
+ else{const x=SHOP.find(i=>i.id==id);S.bag[id]--;add("full",x.f);add("happy",x.h);react(x.n+"! Best day ever!","hop")}
+ if(f0<90||(id!="kibble"&&h0<90))earn(3);
+ renderHome()})}
+function play(id){closeAll();wake(()=>{
+ const h0=S.happy,base=id=="ball"?15:SHOP.find(i=>i.id==id).h,amt=PERS[P.pers][0]=="Playful"?Math.floor(base*1.5):base;
+ add("happy",amt);react(id=="ball"?"Caught it!":"So fun!","hop");
+ if(h0<90)earn(3);
+ renderHome()})}
+
+function renderShop(){
+ $("shopCoins").textContent=S.coins;$("tabT").className=shopTab=="treat"?"sel":"";$("tabY").className=shopTab=="toy"?"sel":"";
+ $("shopHint").textContent=shopTab=="treat"?"Treats are used up when you give them.":"Toys are yours to keep.";
+ $("shopList").innerHTML=SHOP.filter(x=>x.t==shopTab).map(x=>{
+  let btn;
+  if(x.t=="toy"&&S.toys[x.id])btn=`<span class="owned">Owned &#10003;</span>`;
+  else if(S.coins<x.p)btn=`<button class="buy" disabled>Need ${x.p-S.coins} more</button>`;
+  else btn=`<button class="buy" onclick="buy('${x.id}')">Buy &middot; ${x.p}</button>`;
+  return `<div class="card"><div class="pic">${x.e}</div><div class="info"><b>${x.n}</b><small>${x.d}<br>Price: ${x.p} coins${x.t=="treat"?" &middot; You have "+S.bag[x.id]:""}</small></div>${btn}</div>`}).join("");
+}
+function buy(id){const x=SHOP.find(i=>i.id==id);S.coins-=x.p;if(x.t=="treat")S.bag[id]++;else S.toys[id]=true;renderShop();toast("You bought a "+x.n.toLowerCase()+"!")}
+
+function tog(b){b.classList.toggle("on");b.setAttribute("aria-checked",b.classList.contains("on"))}
+function rename(){const v=$("renameIn").value,e=nameErr(v);$("renameErr").textContent=e;if(!e){P.name=v.trim();toast("Renamed to "+P.name+"!")}}
+function dlg(id){closeAll();$("veil").classList.add("on");if(id=="d2"){$("d2text").textContent=`This deletes ${P.name}, your coins and your bag for good.`;$("delBtn").textContent="Delete "+P.name;$("keepBtn").textContent="Keep "+P.name}$(id).classList.add("on")}
+function closeAll(){["veil","tray","d1","d2"].forEach(i=>$(i).classList.remove("on"))}
+function startOver(){fresh();go("welcome")}
+
+function demo(k){
+ $("mkp").classList.remove("on");
+ if(!P.name&&k!="reset"){toast("Make your puppy first");return}
+ if(k=="low"){S.full=40;S.happy=34;S.nap=false;go("home");toast("Pretend you were away for 9 hours")}
+ if(k=="nap"){S.nap=true;go("home")}
+ if(k=="limit"){S.today=60;limitShown=false;go("home");toast("Today's coins are used up: actions still work, no coins")}
+ if(k=="rich"){S.coins+=50;if($("s-shop").classList.contains("on"))renderShop();else renderHome()}
+ if(k=="reset"){fresh();go("welcome")}
+}
+$("welcomePup").innerHTML=puppy({breed:0,coat:0,eye:0,ear:0,size:2,collar:0,pers:0},"happy",240);
+go("welcome");
+</script>
+</body>
+</html>
