@@ -100,3 +100,53 @@ test("requests to other websites, and anything but reading, are left alone", () 
   assert.equal(w.request("https://elsewhere.test/x.js").answer, null);
   assert.equal(w.request("/", "navigate", "POST").answer, null);
 });
+
+// Install and activate, with a pretend cache store that can hold several copies.
+function pretendInstall(oldCaches) {
+  const caches = new Map(oldCaches.map((name) => [name, []]));
+  const listeners = {};
+  const calls = [];
+  vm.runInNewContext(SW, {
+    self: {
+      location: { origin: ORIGIN },
+      addEventListener: (t, fn) => { listeners[t] = fn; },
+      skipWaiting: async () => { calls.push("skipWaiting"); },
+      clients: { claim: async () => { calls.push("claim"); } },
+    },
+    caches: {
+      open: async (name) => {
+        if (!caches.has(name)) caches.set(name, []);
+        return { addAll: async (files) => { caches.get(name).push(...files); } };
+      },
+      keys: async () => [...caches.keys()],
+      delete: async (name) => caches.delete(name),
+    },
+    setTimeout, clearTimeout, URL, Promise, Error,
+  });
+  const fire = async (type) => {
+    let wait;
+    listeners[type]({ waitUntil(p) { wait = p; } });
+    await wait;
+  };
+  return { caches, calls, fire };
+}
+
+test("install keeps a copy of every game file", async () => {
+  const w = pretendInstall([]);
+  await w.fire("install");
+  assert.equal(w.caches.size, 1);
+  const [files] = [...w.caches.values()];
+  for (const f of ["./", "./styles.css", "./app.js", "./puppy.js", "./save.js", "./manifest.webmanifest"]) {
+    assert.ok(files.includes(f), `${f} is kept`);
+  }
+  assert.ok(w.calls.includes("skipWaiting"));
+});
+
+test("activate clears copies kept by older versions, and keeps the new one", async () => {
+  const w = pretendInstall(["virtual-pet-game-v1"]);
+  await w.fire("install");
+  const [, current] = [...w.caches.keys()];
+  await w.fire("activate");
+  assert.deepEqual([...w.caches.keys()], [current]);
+  assert.ok(w.calls.includes("claim"));
+});

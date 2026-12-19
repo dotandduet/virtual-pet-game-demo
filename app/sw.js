@@ -58,6 +58,10 @@ self.addEventListener("fetch", (event) => {
   const network = fetch(req);
   // Refresh the copy when the latest file arrives, even if it comes after
   // the timeout. waitUntil keeps the worker alive until the copy is saved.
+  // Order matters: res.clone() must run before the page reads the answer,
+  // and it does, because this handler is attached to `network` before
+  // respondWith's. Keep it first if this code is moved. (The tests' pretend
+  // answers can't catch a clone made too late, so this note has to.)
   event.waitUntil(
     network.then((res) => {
       if (!res.ok || res.redirected) return;
