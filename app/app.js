@@ -35,7 +35,7 @@ $("makeBtn").addEventListener("click", () => {
 if (game.status === "new") save();
 if (game.status === "recovered") toast("Your saved game couldn't be read, so a copy was kept and a new game started.", 6000);
 if (game.status === "newer") toast("Close and reopen the game to get the latest version.", 6000);
-if (game.status === "unavailable") toast("This browser won't let the game save. Try Safari, not private browsing.", 6000);
+if (game.status === "unavailable") toast("This browser won't let the game save. Turn off private browsing, or try another browser.", 6000);
 
 // Save when the game goes to the background.
 document.addEventListener("visibilitychange", () => {
