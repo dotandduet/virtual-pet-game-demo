@@ -3,33 +3,38 @@
 Built from `docs/vision.md`. Every number below is a starting value we can tune after playtesting.
 Revised after the first fresh-eyes review (`docs/reviews/spec-review-1.md`).
 Updated for the free web-game plan (`docs/plan.md`, version 2): saving, offline, privacy and Android lines changed. No screens changed.
+Updated for the picture puppies (build step 2): puppy maker down to 5 steps, Welcome and Home use the pictures.
 
 ## Screens
 
 ### 1. Welcome (first launch only)
-- Shows the game's name, a cartoon puppy and one button: **Make your puppy**.
+- Shows the game's name, a puppy picture (the Ruby and white Cavalier) and one button: **Make your puppy**.
 - Only appears until a puppy exists. After that the app always opens on Home.
 
 ### 2. Puppy maker
-- One choice per step, with a big live preview of the puppy at the top that updates as you tap.
+Changed to match the new picture mockup the owner okayed ("Make your puppy: mockup with real pictures"): the puppy is now a picture, not a drawing.
+
+- One choice per step, with a big live preview of the puppy at the top (on a rug) that updates as you tap. A bar and "Step 1 of 5" show where you are.
 - Steps, in order:
-  1. Breed: 3 breeds in version 1: Cavalier, Labrador, Husky (the owner confirmed; very different shapes, so they look clearly different).
-  2. Coat colour: 6 colours
-  3. Eye colour: brown, blue, green, amber
-  4. Ear shape: floppy, pointy, round
-  5. Size: small, medium, big (the same drawing, shown smaller or bigger)
-  6. Collar colour: 8 colours
-  7. Personality: playful, sleepy, cheeky (each with one line saying what it does)
-  8. Name: 1 to 12 characters. Letters, numbers, spaces, hyphens and apostrophes are fine (for example "Mr Biscuit" or "O'Malley"); no emoji. Extra spaces at the start or end are removed.
-- **Back** and **Next** on every step; **Surprise me** fills every step at random, including a name from a list of puppy names, which you can still change.
+  1. **Breed:** Cavalier ("Silky floppy ears"), Labrador ("Soft round ears"), Husky ("Pointy ears, blue eyes"). The breed picks the picture, so it also sets the ears and eyes. There is no ear-shape or eye-colour step any more.
+  2. **Coat colour:** three for each breed, each its own picture:
+     - Cavalier: Ruby and white, Tricolour, Black and tan
+     - Labrador: Golden, Chocolate, Black
+     - Husky: Grey, Black and white, Red
+     Changing the breed goes back to that breed's first coat.
+  3. **Size:** Small, Medium, Big. The same picture shown at 80%, 90% or 100%.
+  4. **Collar:** **No collar** or one of 8 colours (red, orange, yellow, green, teal, blue, purple, pink), drawn on top of the picture at the right neck spot for each breed. Starts on red.
+  5. **Name:** 1 to 12 characters. Letters, numbers, spaces, hyphens and apostrophes are fine (for example "Mr Biscuit" or "O'Malley"); no emoji. Extra spaces at the start or end are removed. A short message says what's wrong, and the button stays off until the name is fine.
+- **Back** and **Next** on every step (Back on step 1 goes to Welcome); **Surprise me** on every step picks breed, coat, size, a collar colour and a name from a list of puppy names, then jumps to the Name step so you can still change it.
 - If you close the app halfway, your choices so far are kept and you carry on from the same step.
-- Last step shows the finished puppy with **Meet [name]!**, which saves it and opens Home.
+- Last step's button says **Meet [name]!**, which saves the puppy and opens Home.
+- Personality is not in the okayed maker. Its rules (below) are on hold until the owner decides whether to add it back as a step or drop it.
 
 ### 3. Home (your puppy)
-- Your puppy in the middle, doing an idle animation that fits its personality.
+- Your puppy in the middle, standing on a cream rug. It says "Hi! I'm [name]!" in a speech bubble when Home opens.
 - Top: name, **Fullness** bar, **Happiness** bar, coin count. Each bar has an icon (bowl, heart), its label and its number, so it never relies on colour alone.
 - Bottom: three big buttons: **Feed**, **Play**, **Shop**. A gear button opens Settings.
-- **Pat**: tap or stroke the puppy itself. It wags and a heart pops up.
+- **Pat**: tap the puppy itself. A heart pops up, a speech bubble says something happy ("*wag wag*", "Hehe!"), the puppy does a small hop, and Happiness goes up 5.
 - **Feed** opens a tray of food: basic kibble (free, unlimited) plus any treats you've bought. With no treats, the tray says "Buy treats in the Shop".
 - **Play** opens a tray of toys: a ball (free, owned from the start) plus any toys you've bought. With only the ball, the tray says "Buy more toys in the Shop".
 - A short reaction plays after every action (eats, catches the ball, rolls over).
@@ -57,6 +62,8 @@ Updated for the free web-game plan (`docs/plan.md`, version 2): saving, offline,
 - **Rename puppy** (same name rules as the puppy maker).
 - **Start over**, in two steps: first "Start over?", then "This deletes [name], your coins and your bag for good" with a red **Delete [name]** button and a **Keep [name]** button. Then shows Welcome.
 
+Built in step 2: the puppy, the bars, coins, the gear and pat. Feed, Play, Shop and Settings show a short note that they come in a later build.
+
 ## How the game works
 
 - **Levels:** Fullness and Happiness each run 0 to 100 (100 = full and very happy). A new puppy starts at 80 and 80. (The vision calls Fullness "hunger"; it's renamed so that 100 clearly means good.)
@@ -71,7 +78,7 @@ Updated for the free web-game plan (`docs/plan.md`, version 2): saving, offline,
 - **Earning coins:** feed or play earns 3 coins, pat earns 1, but only if a level it raises was **below 90** before the action. So a puppy that's already nearly full and happy earns nothing, and tapping over and over doesn't farm coins.
 - **Daily limit:** most you can earn in a day is 60, Cheeky bonus coins included. The count is saved with its date and resets when the phone's date moves on (local midnight). It never resets when the clock goes backwards. Moving the clock forward only uses up tomorrow's coins early.
 - **Starting coins:** 20, so you can buy something on day one.
-- **Personality:**
+- **Personality (on hold, see the puppy maker):**
   - Playful: every play, with any toy, gives 50% more happiness, rounded down (ball 22, duck 30, rope 37, frisbee 45).
   - Sleepy: sometimes naps on Home. Tap the puppy to wake it (that tap earns nothing). Feed or Play wakes it with a stretch, then the action happens. Happiness drops a little slower over time (3 an hour).
   - Cheeky: sometimes does a trick when patted, earning 1 bonus coin (counts toward the daily 60).
@@ -80,7 +87,7 @@ Updated for the free web-game plan (`docs/plan.md`, version 2): saving, offline,
 
 All saved on the phone only, in the browser's storage for the game's web address. No account, no sign-in, no personal details.
 
-- **Puppy:** breed, coat colour, eye colour, ear shape, size, collar colour, personality, name, date made.
+- **Puppy:** breed, coat colour, size, collar colour (or no collar), name, date made.
 - **Puppy maker in progress:** choices so far and current step (only until the puppy is made).
 - **Levels:** Fullness, Happiness, and the time they were last updated.
 - **Wallet:** coins, coins earned today, and the date that count is for.
@@ -99,7 +106,8 @@ All saved on the phone only, in the browser's storage for the game's web address
 
 - Every button and tap area is at least 44 x 44 points (Apple's minimum), the gear included, in the browser too.
 - Bars show icon, label and number, not just colour.
-- VoiceOver reads every button and the puppy, for example "Biscuit, playful Cavalier. Double tap to pat."
+- VoiceOver reads every button and the puppy, for example "Biscuit, Ruby and white Cavalier. Double tap to pat." Collar swatches read their colour, and each bar reads its name and number.
+- Text follows the phone's text size setting (the owner uses large text), and layouts wrap instead of cutting words off.
 - Follows the phone's **Reduce Motion** setting: shorter, calmer animations and no screen shake.
 
 ## Left out of version 1
@@ -116,4 +124,4 @@ All saved on the phone only, in the browser's storage for the game's web address
 
 ## Note for the build
 
-The puppy is drawn in layers (body for each breed, coat colour, eyes, ears, collar) rather than one picture per puppy. Size scales the whole drawing. With 3 breeds that's 3 bodies and 9 ear shapes, small enough to make well.
+The puppy pictures are the owner's Gemini pictures (clay style), 9 in all: 3 breeds x 3 coats, white background removed, kept in `app/img/` and in the offline copy. Size scales the picture. The collar is drawn by the game on top of the picture, at a spot set for each breed. More coats or breeds mean new pictures from Gemini.
