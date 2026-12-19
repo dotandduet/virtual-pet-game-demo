@@ -1,14 +1,20 @@
-# Free automatic check on every change: runs the game's tests on GitHub's
-# own Linux computers. It only reads the code; it publishes nothing.
+# Automatic check: runs the game's tests on GitHub's own Linux computers.
+# It only reads the code; it publishes nothing.
+# Private repos get 2,000 free minutes a month; each run takes about a
+# minute, so it runs once per change on main or live, and stops after 5.
 name: Check
 on:
   push:
-  pull_request:
+    branches: [main, live]
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
