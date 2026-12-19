@@ -70,11 +70,11 @@ Small steps, one at a time. Each milestone follows the same loop:
 build to the approved mockup > automatic check > fresh-eyes review of the build > The owner sees findings and changes > The owner says yes > it goes live > The owner tries it.
 
 1. **Skeleton:** Welcome screen, saving, offline, Home Screen icon, the automatic check, and the Cloudflare `live` branch. Proves the whole path works before the game exists.
-2. **Puppy maker:** all 8 steps, Surprise me, keeps choices if you close halfway, saving. Build note: the mockup colours its swatches with inline `style=`, which the game's privacy lock (CSP) blocks, so the real swatches get their colours from the style sheet instead.
+2. **Puppy maker:** the 5 steps from the picture mockup the owner okayed (breed, coat, size, collar, name), Surprise me, keeps choices if you close halfway, saving. Also the first part of Home: the puppy on its rug, the bars, coins and pat (Feed, Play, Shop and Settings say they come later). Swatch and collar colours come from the style sheet, because the game's privacy lock (CSP) blocks inline `style=`.
 3. **Home:** puppy, Fullness and Happiness bars, pat, feed (kibble), play (ball), levels dropping over time, clock rules.
 4. **Coins and Shop:** earning rules, daily limit, treats and toys, the bag.
 5. **Personality and Settings:** playful, sleepy, cheeky; sound, rename, Start over.
-6. **Art and polish:** real drawings in layers (3 breeds, ears, eyes, collar), reactions, VoiceOver and Reduce Motion check.
+6. **Art and polish:** more reactions, VoiceOver and Reduce Motion check. (The puppy pictures came in with step 2.)
 7. **Friends test:** share the link with friends, the Android friend included.
 
 ## Later: the real iPhone app
