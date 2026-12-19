@@ -31,11 +31,15 @@ $("makeBtn").addEventListener("click", () => {
   toast("The puppy maker comes in the next build!");
 });
 
-// First open: save the new game straight away.
-if (game.status === "new") save();
+const CANT_SAVE = "This browser won't let the game save. Turn off private browsing, or try another browser.";
+
+// First open: save the new game straight away. Some browsers can read but
+// not write (phone full, older private browsing), so if that first save
+// fails, say so instead of failing quietly.
+if (game.status === "new" && !save()) toast(CANT_SAVE, 6000);
 if (game.status === "recovered") toast("Your saved game couldn't be read, so a copy was kept and a new game started.", 6000);
 if (game.status === "newer") toast("Close and reopen the game to get the latest version.", 6000);
-if (game.status === "unavailable") toast("This browser won't let the game save. Turn off private browsing, or try another browser.", 6000);
+if (game.status === "unavailable") toast(CANT_SAVE, 6000);
 
 // Save when the game goes to the background.
 document.addEventListener("visibilitychange", () => {

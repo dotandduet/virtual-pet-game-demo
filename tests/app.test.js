@@ -45,3 +45,10 @@ test("first open saves the new game straight away", async () => {
   assert.equal(JSON.parse(Object.values(data)[0]).wallet.coins, 20);
   assert.equal(els.toast?.textContent ?? "", "", "no message on a normal first open");
 });
+
+test("if the game can read but not write (phone full), the first save shows the 'won't save' message", async () => {
+  const storage = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
+  const els = pretendPage(() => storage);
+  await import(`${APP_JS}?run=${++run}`);
+  assert.match(els.toast.textContent, /won't let the game save/);
+});
