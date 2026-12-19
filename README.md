@@ -21,6 +21,6 @@ Each stage ends with the owner's okay before the next one starts.
 | Step | What | Status |
 |---|---|---|
 | 1. Skeleton | Welcome screen, saving, offline, Home Screen icon, automatic check (`app/`, `tests/`) | Two fresh-eyes reviews, all findings fixed (`docs/reviews/`), messages okayed by the owner, 28 tests pass. Waiting on the owner's yes to go live. Not live. |
-| 2. Puppy maker and Home | 5-step maker with the Gemini puppy pictures (breed, coat, size, collar, name), Surprise me, Home with the puppy, bars, coins and pat (`app/pets.js`, `app/img/`) | Built, in review, not live. 53 tests pass. Needs a fresh-eyes review and a try on the owner's phone. |
+| 2. Puppy maker and Home | 5-step maker with the Gemini puppy pictures (breed, coat, size, collar, name), Surprise me, Home with the puppy, bars, coins and pat (`app/pets.js`, `app/img/`) | Built, collars refitted to each picture as in the owner's okayed mockup, in review, not live. 57 tests pass. Needs a fresh-eyes review and a try on the owner's phone. |
 
 House rules for this project are in `AGENTS.md`.
