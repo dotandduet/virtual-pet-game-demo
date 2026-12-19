@@ -43,10 +43,12 @@ function withTimeout(promise, ms) {
   });
 }
 
-function fromCopy(req) {
+// Use the copy on the phone. If there is no copy of this file, keep waiting
+// for the network (it may still answer); only give up if that fails too.
+function fromCopy(req, network) {
   return caches.match(req, { ignoreSearch: true }).then((hit) =>
     hit || (req.mode === "navigate" ? caches.match("./") : undefined)
-  ).then((hit) => hit || Response.error());
+  ).then((hit) => hit || network.catch(() => Response.error()));
 }
 
 self.addEventListener("fetch", (event) => {
@@ -64,5 +66,5 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => {})
   );
   // Use the network if it answers within 3 seconds, otherwise the copy.
-  event.respondWith(withTimeout(network, NETWORK_WAIT_MS).catch(() => fromCopy(req)));
+  event.respondWith(withTimeout(network, NETWORK_WAIT_MS).catch(() => fromCopy(req, network)));
 });

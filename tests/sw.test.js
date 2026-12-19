@@ -82,6 +82,19 @@ test("redirects are never kept as the copy", async () => {
   assert.equal(w.store.get(w.key("./")).body, "game page");
 });
 
+test("slow signal and no copy yet: it keeps waiting for the network instead of failing", async () => {
+  let arrive;
+  const w = pretendWorker(() => new Promise((r) => { arrive = r; }));
+  const ev = w.request("/icons/icon-512.png");
+  setTimeout(() => arrive(page("icon")), 20); // arrives after the wait
+  assert.equal((await ev.answer).body, "icon");
+});
+
+test("offline and no copy: it gives up with an error", async () => {
+  const w = pretendWorker(offline);
+  assert.equal((await w.request("/icons/icon-512.png").answer).error, true);
+});
+
 test("requests to other websites, and anything but reading, are left alone", () => {
   const w = pretendWorker(offline);
   assert.equal(w.request("https://elsewhere.test/x.js").answer, null);
