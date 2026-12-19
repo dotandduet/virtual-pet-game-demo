@@ -5,7 +5,7 @@
 // "./" is the game's page (index.html). Cloudflare Pages redirects
 // /index.html to /, and Safari won't show a redirected copy offline, so the
 // page is only ever kept as "./" and redirects are never kept.
-const CACHE = "virtual-pet-game-v2";
+const CACHE = "virtual-pet-game-v3";
 const FILES = [
   "./",
   "./styles.css",
@@ -16,6 +16,15 @@ const FILES = [
   "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./img/cavalier-v1.webp",
+  "./img/cavalier-tricolour-v1.webp",
+  "./img/cavalier-black-tan-v1.webp",
+  "./img/labrador-v1.webp",
+  "./img/labrador-chocolate-v1.webp",
+  "./img/labrador-black-v1.webp",
+  "./img/husky-v1.webp",
+  "./img/husky-black-white-v1.webp",
+  "./img/husky-red-v1.webp",
 ];
 
 self.addEventListener("install", (event) => {
