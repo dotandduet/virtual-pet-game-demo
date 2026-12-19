@@ -109,3 +109,9 @@ test("every collar colour has its colour in the style sheet", async () => {
   for (const c of COLLARS.slice(1)) assert.match(css, new RegExp(`\\.col-${c.id}\\{--c:#[0-9A-Fa-f]{6}\\}`), c.id);
   assert.match(css, /\.sw\.none\{/, "No collar swatch has its own look");
 });
+
+test("VoiceOver reads 'Surprise me', not the dice emoji (review of build step 2, finding 3)", () => {
+  const html = read("index.html");
+  const btn = html.match(/<button[^>]*id="surprise"[^>]*>([\s\S]*?)<\/button>/)[1];
+  assert.equal(btn, '<span aria-hidden="true">&#127922;</span> Surprise me');
+});
