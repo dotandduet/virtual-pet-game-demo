@@ -136,7 +136,7 @@ test("install keeps a copy of every game file", async () => {
   await w.fire("install");
   assert.equal(w.caches.size, 1);
   const [files] = [...w.caches.values()];
-  for (const f of ["./", "./styles.css", "./app.js", "./puppy.js", "./save.js", "./manifest.webmanifest"]) {
+  for (const f of ["./", "./styles.css", "./app.js", "./pets.js", "./save.js", "./img/cavalier-v1.webp", "./manifest.webmanifest"]) {
     assert.ok(files.includes(f), `${f} is kept`);
   }
   assert.ok(w.calls.includes("skipWaiting"));

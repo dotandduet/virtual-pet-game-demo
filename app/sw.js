@@ -11,7 +11,6 @@ const FILES = [
   "./styles.css",
   "./app.js",
   "./pets.js",
-  "./puppy.js",
   "./save.js",
   "./manifest.webmanifest",
   "./icons/icon-180.png",
