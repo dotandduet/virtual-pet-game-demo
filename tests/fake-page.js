@@ -47,6 +47,7 @@ class El {
   get firstElementChild() { return this.children[0] ?? null; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  removeAttribute(k) { delete this.attrs[k]; }
   append(...kids) {
     for (const k of kids) {
       if (typeof k === "string") { this.ownText += k; continue; }

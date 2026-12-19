@@ -306,3 +306,16 @@ test("a newer version's puppy that this version can show still opens on Home, un
   g.$("homeStage").firstElementChild.click();
   assert.equal(s.data[SAVE_KEY], newer);
 });
+
+// ---------- Review of build step 2, finding 4 ----------
+
+test("VoiceOver hears 'Back to start' on step 1, and plain 'Back' after that", async () => {
+  const g = await openGame(() => memoryStorage());
+  g.$("makeBtn").click();
+  assert.equal(g.$("back").getAttribute("aria-label"), "Back to start");
+  g.$("next").click();
+  assert.equal(g.$("back").textContent, "Back");
+  assert.equal(g.$("back").getAttribute("aria-label"), null, "the visible word is read");
+  g.$("back").click();
+  assert.equal(g.$("back").getAttribute("aria-label"), "Back to start");
+});

@@ -174,6 +174,9 @@ function renderStep() {
   updatePressed();
   updateName();
   $("back").textContent = step === 0 ? "Start" : "Back";
+  // On step 1 it goes back to Welcome, so VoiceOver says so.
+  if (step === 0) $("back").setAttribute("aria-label", "Back to start");
+  else $("back").removeAttribute("aria-label");
 }
 
 // One option button. Tapping it picks it without rebuilding the step, so
