@@ -23,7 +23,7 @@ Changed to match the new picture mockup the owner okayed ("Make your puppy: mock
      - Husky: Grey, Black and white, Red
      Changing the breed goes back to that breed's first coat.
   3. **Size:** Small, Medium, Big. The same picture shown at 80%, 90% or 100%.
-  4. **Collar:** **No collar** or one of 8 colours (red, orange, yellow, green, teal, blue, purple, pink), drawn on top of the picture at the right neck spot for each breed. Starts on red.
+  4. **Collar:** **No collar** or one of 8 colours (red, orange, yellow, green, teal, blue, purple, pink), drawn on top of the picture, fitted to each of the 9 pictures (a curved band that follows the neck, tucked under the Cavalier ears, with a round gold tag), as in the collar mockup the owner okayed. Starts on red.
   5. **Name:** 1 to 12 characters. Letters, numbers, spaces, hyphens and apostrophes are fine (for example "Mr Biscuit" or "O'Malley"); no emoji. Extra spaces at the start or end are removed. A short message says what's wrong, and the button stays off until the name is fine.
 - **Back** and **Next** on every step (Back on step 1 goes to Welcome); **Surprise me** on every step picks breed, coat, size, a collar colour and a name from a list of puppy names, then jumps to the Name step so you can still change it.
 - If you close the app halfway, your choices so far are kept and you carry on from the same step.
@@ -124,4 +124,4 @@ All saved on the phone only, in the browser's storage for the game's web address
 
 ## Note for the build
 
-The puppy pictures are the owner's Gemini pictures (clay style), 9 in all: 3 breeds x 3 coats, white background removed, kept in `app/img/` and in the offline copy. Size scales the picture. The collar is drawn by the game on top of the picture, at a spot set for each breed. More coats or breeds mean new pictures from Gemini.
+The puppy pictures are the owner's Gemini pictures (clay style), 9 in all: 3 breeds x 3 coats, white background removed, kept in `app/img/` and in the offline copy. Size scales the picture. The collar is drawn by the game on top of the picture, with its own fit for each picture (kept next to that picture in `app/pets.js`), and only shows where the puppy is. More coats or breeds mean new pictures from Gemini.
