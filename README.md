@@ -12,7 +12,7 @@ Each stage ends with the owner's okay before the next one starts.
 | Stage | What it produces | Status |
 |---|---|---|
 | 1. Vision | Up to five questions, then a one-page vision (`docs/vision.md`) | Done: the owner okayed it |
-| 2. Spec | Screens, what each does, data kept, what's left out of v1 (`docs/spec.md`) | Written, in fresh-eyes review |
+| 2. Spec | Screens, what each does, data kept, what's left out of v1 (`docs/spec.md`) | Revised after fresh-eyes review; waiting on the owner's okay and her 3 breeds |
 | 3. Mockups | Clickable mockups of every screen, tried on her phone | Not started |
 | 4. Plan | Simplest way to build and publish, accounts and tools needed | Not started |
 
