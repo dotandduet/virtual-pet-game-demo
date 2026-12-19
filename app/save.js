@@ -1,0 +1,75 @@
+// Saving the game on this phone (docs/spec.md, "Data the app keeps").
+// Everything lives in the browser's storage for the game's own web address.
+// Nothing is ever sent anywhere.
+
+export const SAVE_KEY = "virtual-pet-game.save";
+export const BROKEN_KEY = "virtual-pet-game.save.unreadable";
+export const SAVE_VERSION = 1;
+
+// A brand-new game: no puppy yet, 20 starting coins, sound and music on.
+export function newSave(now) {
+  return {
+    version: SAVE_VERSION,
+    createdAt: now.toISOString(),
+    puppy: null,   // filled in by the puppy maker (build step 2)
+    maker: null,   // puppy maker in progress: { step, choices } (build step 2)
+    levels: null,  // { fullness, happiness, updatedAt } (build step 3)
+    wallet: { coins: 20, earnedToday: 0, day: null },
+    bag: { treats: { biscuit: 0, bone: 0, pupcake: 0 }, toys: [] },
+    settings: { sound: true, music: true },
+  };
+}
+
+function looksLikeSave(s) {
+  return s !== null && typeof s === "object" && !Array.isArray(s) &&
+    Number.isInteger(s.version) && s.version >= 1 &&
+    typeof s.wallet === "object" && s.wallet !== null &&
+    typeof s.bag === "object" && s.bag !== null &&
+    typeof s.settings === "object" && s.settings !== null;
+}
+
+// Returns { save, status, canSave }.
+// status: "new" (nothing saved yet), "loaded", "recovered" (saved data was
+// unreadable: a copy was kept aside and a fresh game started), "newer" (saved
+// by a newer version of the game: used as is but never overwritten), or
+// "unavailable" (the browser won't let the game read its storage).
+export function loadSave(storage, now) {
+  let raw;
+  try {
+    raw = storage.getItem(SAVE_KEY);
+  } catch {
+    return { save: newSave(now), status: "unavailable", canSave: false };
+  }
+  if (raw === null) return { save: newSave(now), status: "new", canSave: true };
+
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { parsed = null; }
+
+  if (!looksLikeSave(parsed)) {
+    // Never delete what we can't read: keep a copy aside first.
+    try {
+      storage.setItem(BROKEN_KEY, raw);
+    } catch {
+      // Couldn't keep a copy, so don't overwrite the original either.
+      return { save: newSave(now), status: "recovered", canSave: false };
+    }
+    return { save: newSave(now), status: "recovered", canSave: true };
+  }
+  if (parsed.version > SAVE_VERSION) {
+    return { save: parsed, status: "newer", canSave: false };
+  }
+  return { save: parsed, status: "loaded", canSave: true };
+}
+
+// Writes the whole save in one go. If the write fails (for example the
+// phone is full), the old save stays exactly as it was. Returns true or false.
+export function writeSave(storage, save) {
+  let text;
+  try { text = JSON.stringify(save); } catch { return false; }
+  try {
+    storage.setItem(SAVE_KEY, text);
+    return true;
+  } catch {
+    return false;
+  }
+}

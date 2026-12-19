@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFF4E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Your Puppy">
+<title>Your Puppy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+
+<!-- 1. WELCOME (matches the approved mockup) -->
+<main class="screen welcome on" id="s-welcome">
+  <div class="spacer"></div>
+  <h1>Your Puppy</h1>
+  <p class="sub">Make a puppy that's all yours, then look after it.</p>
+  <div class="pupwrap" id="welcomePup" role="img" aria-label="A happy cartoon Cavalier puppy"></div>
+  <div class="spacer"></div>
+  <button class="big" id="makeBtn" type="button">Make your puppy</button>
+</main>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
