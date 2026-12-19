@@ -11,9 +11,9 @@ export function newSave(now) {
   return {
     version: SAVE_VERSION,
     createdAt: now.toISOString(),
-    puppy: null,   // filled in by the puppy maker (build step 2)
-    maker: null,   // puppy maker in progress: { step, choices } (build step 2)
-    levels: null,  // { fullness, happiness, updatedAt } (build step 3)
+    puppy: null,   // { breed, coat, size, collar, name, madeAt } once made (app/pets.js)
+    maker: null,   // puppy maker in progress: { step, choices }
+    levels: null,  // { fullness, happiness, updatedAt }, set when the puppy is made
     wallet: { coins: 20, earnedToday: 0, day: null },
     bag: { treats: { biscuit: 0, bone: 0, pupcake: 0 }, toys: [] },
     settings: { sound: true, music: true },
@@ -69,6 +69,18 @@ export function loadSave(storage, now) {
     return { save: parsed, status: "newer", canSave: false };
   }
   return { save: parsed, status: "loaded", canSave: true };
+}
+
+// Keeps a copy of a whole save aside under its own name (with the time),
+// never overwriting an earlier copy. Used when part of a save, like the
+// puppy, can't be used. Returns true or false.
+export function keepCopy(storage, save, now) {
+  try {
+    storage.setItem(brokenKeyFor(storage, now), JSON.stringify(save));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Opens the game from the browser's storage. getStorage returns the storage

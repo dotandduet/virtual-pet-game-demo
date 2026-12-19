@@ -1,7 +1,7 @@
 // Checks for saving (app/save.js). Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openSave, loadSave, writeSave, newSave, SAVE_KEY, BROKEN_KEY, SAVE_VERSION } from "../app/save.js";
+import { openSave, loadSave, writeSave, newSave, keepCopy, SAVE_KEY, BROKEN_KEY, SAVE_VERSION } from "../app/save.js";
 
 function fakeStorage(start = {}, { failWrites = false, failReads = false } = {}) {
   const data = { ...start };
@@ -95,4 +95,15 @@ test("a second unreadable save gets its own copy: the first copy is never overwr
   loadSave(s, new Date("2026-12-20T09:00:00Z"));      // next day
   const copies = Object.keys(s.data).filter((k) => k.startsWith(BROKEN_KEY)).map((k) => s.data[k]);
   assert.deepEqual(copies.sort(), ["{first bad", "{second bad", "{third bad"]);
+});
+
+test("keepCopy puts a whole save aside under its own name and never overwrites an earlier copy", () => {
+  const s = fakeStorage();
+  const game = newSave(NOW);
+  assert.equal(keepCopy(s, game, NOW), true);
+  assert.equal(keepCopy(s, { ...game, wallet: { coins: 5 } }, NOW), true);
+  const copies = Object.keys(s.data).filter((k) => k.startsWith(BROKEN_KEY));
+  assert.equal(copies.length, 2);
+  assert.deepEqual(JSON.parse(s.data[copies[0]]), game);
+  assert.equal(keepCopy(fakeStorage({}, { failWrites: true }), game, NOW), false);
 });
