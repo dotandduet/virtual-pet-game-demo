@@ -1,6 +1,7 @@
 // Offline copy of the game. It only ever handles the game's own files:
 // requests to anywhere else are left alone (and the game makes none).
-// Online: fetch the latest file and refresh the copy. Offline: use the copy.
+// Online: fetch the latest file and refresh the copy. Offline, or no answer
+// within 3 seconds (weak signal): use the copy.
 // "./" is the game's page (index.html). Cloudflare Pages redirects
 // /index.html to /, and Safari won't show a redirected copy offline, so the
 // page is only ever kept as "./" and redirects are never kept.
@@ -29,22 +30,39 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Wait this long for the network before using the copy on the phone.
+const NETWORK_WAIT_MS = 3000;
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("slow network")), ms);
+    promise.then(
+      (res) => { clearTimeout(timer); resolve(res); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+
+function fromCopy(req) {
+  return caches.match(req, { ignoreSearch: true }).then((hit) =>
+    hit || (req.mode === "navigate" ? caches.match("./") : undefined)
+  ).then((hit) => hit || Response.error());
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok && !res.redirected) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((hit) =>
-          hit || (req.mode === "navigate" ? caches.match("./") : Response.error())
-        )
-      )
+
+  const network = fetch(req);
+  // Refresh the copy when the latest file arrives, even if it comes after
+  // the timeout. waitUntil keeps the worker alive until the copy is saved.
+  event.waitUntil(
+    network.then((res) => {
+      if (!res.ok || res.redirected) return;
+      const copy = res.clone();
+      return caches.open(CACHE).then((c) => c.put(req, copy));
+    }).catch(() => {})
   );
+  // Use the network if it answers within 3 seconds, otherwise the copy.
+  event.respondWith(withTimeout(network, NETWORK_WAIT_MS).catch(() => fromCopy(req)));
 });
