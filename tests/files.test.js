@@ -18,8 +18,11 @@ test("the offline copy lists every game file, and every listed file exists", () 
   const sw = read("sw.js");
   const listed = [...sw.matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
   for (const f of listed) assert.ok(existsSync(join(APP, f)), `sw.js lists missing file ${f}`);
+  // The page itself is kept as "./" (Cloudflare redirects /index.html to /).
+  assert.ok(sw.includes('"./",'), 'sw.js must keep the page as "./"');
+  assert.ok(!listed.includes("index.html"), "keep the page as ./ only, not ./index.html");
   for (const f of allFiles()) {
-    if (f === "sw.js") continue;
+    if (f === "sw.js" || f === "index.html") continue;
     assert.ok(listed.includes(f), `${f} is not in the offline copy list in sw.js`);
   }
 });
