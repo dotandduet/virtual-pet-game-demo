@@ -51,6 +51,13 @@ Nothing in the code can stop a publish by itself, so these settings and rules do
 - Build command: none. Build output folder: `app`.
 - Web Analytics: off.
 
+**First go-live, in this order** (Cloudflare picks its live branch from branches that already exist, and publishes as soon as it's connected):
+1. The owner says yes to the build by name.
+2. Her yes goes in `docs/releases.md`, and the `live` branch is made at that build.
+3. The owner makes her free Cloudflare account and connects Pages to GitHub (the `virtual-pet-game` repo only), choosing `live` as the production branch, no build command, output folder `app`. This publishes the build she said yes to.
+4. The owner turns preview deployments off and sends a screenshot of the settings.
+5. Nothing is saved to `main` between steps 3 and 4, because until previews are off, any saved change would get its own public link.
+
 **Release rules:**
 - Work is saved on `main`. The `live` branch moves only to a build the owner said yes to, by name (for example "yes to build 1").
 - Each yes is written in `docs/releases.md`: the build, the commit, the date, and what changed.
