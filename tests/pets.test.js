@@ -1,13 +1,13 @@
 // Checks on the puppies' data and rules (app/pets.js). Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BREEDS, SIZES, COLLARS, STEPS, NAMES, DEFAULT_CHOICES, choose, checkChoices, randomChoices,
   nameProblem, makePuppy, checkPuppy, puppyLabel, previewLabel, imageFor, newLevels, checkLevels,
-  pat, checkMaker,
+  pat, checkMaker, coatOf, collarShape,
 } from "../app/pets.js";
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..", "app");
@@ -110,4 +110,80 @@ test("a half-made puppy carries on from the same step", () => {
   assert.deepEqual(checkMaker({ step: 3, choices: { breed: "labrador", coat: "black", size: "small", collar: "none", name: "Pip" } }),
     { step: 3, choices: { breed: "labrador", coat: "black", size: "small", collar: "none", name: "Pip" } });
   assert.equal(checkMaker({ step: 9, choices: {} }).step, 0);
+});
+
+// ---------- Collar fit (one per picture, from the collar mockup the owner okayed) ----------
+
+// A WebP picture's width and height, read from its header (no extra packages).
+function webpSize(file) {
+  const b = readFileSync(join(APP, file));
+  assert.equal(b.toString("ascii", 12, 16), "VP8X", `${file} has a VP8X header`);
+  return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+}
+const inPct = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
+
+test("every coat's picture has its own collar fit, with numbers in range", () => {
+  assert.equal(BREEDS.flatMap((b) => b.coats).length, 9);
+  for (const b of BREEDS) {
+    assert.equal(b.collar, undefined, `${b.name}: no old one-spot-per-breed collar`);
+    for (const c of b.coats) {
+      const f = c.collar, what = `${b.name} ${c.name}`;
+      assert.ok(f, `${what} has a collar fit`);
+      for (const p of [f.L, f.C, f.R]) {
+        assert.equal(p.length, 2, what);
+        assert.ok(p.every(inPct), `${what}: points are within the picture`);
+      }
+      assert.ok(f.L[0] < f.C[0] && f.C[0] < f.R[0], `${what}: L, C, R run left to right`);
+      assert.ok(f.t > 0 && f.t <= 10, `${what}: thickness is a thin band`);
+      assert.ok(Math.max(f.L[1], f.C[1], f.R[1]) + f.t <= 100, `${what}: band stays on the picture`);
+      // The round tag only stays round if r matches the picture's real shape.
+      const { w, h } = webpSize(`img/${c.img}.webp`);
+      assert.ok(Math.abs(f.r - h / w) < 0.001, `${what}: r ${f.r} matches the picture (${(h / w).toFixed(4)})`);
+    }
+  }
+});
+
+test("each collar's visible range is sane and covers its middle", () => {
+  for (const b of BREEDS) for (const c of b.coats) {
+    const { clip, L, C, R } = c.collar, what = `${b.name} ${c.name}`;
+    assert.equal(clip.length, 2, what);
+    assert.ok(clip.every(inPct), `${what}: clip is within the picture`);
+    assert.ok(clip[1] - clip[0] >= 40, `${what}: clip leaves most of the band showing`);
+    assert.ok(clip[0] <= C[0] && C[0] <= clip[1], `${what}: the middle (and its tag) shows`);
+    assert.ok(clip[0] <= L[0] + 1 && R[0] - 1 <= clip[1], `${what}: clip trims at most a sliver of each end`);
+  }
+  // Only the Cavalier is trimmed, where its ears hang over the collar ends.
+  assert.deepEqual(BREEDS.map((b) => b.coats.every((c) => c.collar.clip[0] === 0 && c.collar.clip[1] === 100)),
+    [false, true, true]);
+});
+
+test("the collar band is built from the fit, as in the mockup", () => {
+  const s = collarShape(coatOf({ breed: "cavalier", coat: "ruby-white" }).collar);
+  assert.equal(s.top, "M25 50.5 Q49 57.5 73 50.5");
+  assert.equal(s.band, "M25 50.5 Q49 57.5 73 50.5 L73 53.7 Q49 60.7 25 53.7Z");
+  assert.equal(s.bottom, "M25 53.7 Q49 60.7 73 53.7");
+  assert.deepEqual(s.clip, [24, 74]);
+  assert.deepEqual(s.tag, { left: 47.097, top: 56.72, size: 3.805 });
+
+  const h = collarShape(coatOf({ breed: "husky", coat: "grey" }).collar);
+  assert.equal(h.band, "M13 58 Q45 69 73 58 L73 61.4 Q45 72.4 13 61.4Z");
+  assert.deepEqual(h.tag, { left: 41.273, top: 66.39, size: 5.453 });
+
+  // For every picture, the top edge's curve passes through C at its middle,
+  // the band is exactly t thick, and the tag sits centred under C.
+  for (const b of BREEDS) for (const c of b.coats) {
+    const f = c.collar, s2 = collarShape(f), what = `${b.name} ${c.name}`;
+    const q = s2.top.match(/Q(\S+) (\S+)/).slice(1).map(Number);
+    const mid = [0, 1].map((i) => 0.25 * f.L[i] + 0.5 * q[i] + 0.25 * f.R[i]);
+    assert.ok(Math.abs(mid[0] - f.C[0]) < 0.01 && Math.abs(mid[1] - f.C[1]) < 0.01, `${what}: curve passes through C`);
+    const nums = (d) => d.match(/-?\d+(\.\d+)?/g).map(Number);
+    const [t0, b0] = [nums(s2.top), nums(s2.bottom)];
+    // Same x values; every y value is t lower.
+    t0.forEach((n, i) => assert.ok(Math.abs(b0[i] - n - (i % 2 ? f.t : 0)) < 0.001, `${what}: band is t thick`));
+    assert.ok(Math.abs(s2.tag.left + s2.tag.size / 2 - f.C[0]) < 0.01, `${what}: tag is centred`);
+    assert.ok(s2.tag.top > f.C[1] && s2.tag.top < f.C[1] + f.t, `${what}: tag hangs from the band`);
+  }
+  // A changed fit changes the band (it isn't fixed text).
+  const moved = collarShape({ ...coatOf({ breed: "husky", coat: "grey" }).collar, t: 5 });
+  assert.equal(moved.bottom, "M13 63 Q45 74 73 63");
 });

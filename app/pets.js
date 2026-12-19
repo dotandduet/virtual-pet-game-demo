@@ -2,24 +2,34 @@
 // Each breed and coat is one of the owner's Gemini pictures in img/.
 // Saves keep ids (like "cavalier"), never list positions, so the lists can grow later.
 
+// collar: how the collar sits on that picture, all in % of the picture (from
+// the collar mockup the owner okayed). L, C, R = points on the collar's top edge
+// (left, middle, right); t = how thick it is (% of height); clip = the left
+// to right range where it shows (Cavalier ears hang over the ends);
+// r = picture height / width (keeps the round tag round).
+const CAV = { L: [25, 50.5], C: [49, 54], R: [73, 50.5], t: 3.2, clip: [24, 74] };
+const LAB = { L: [20, 51.5], C: [46, 57.5], R: [72, 51.5], t: 3.4, clip: [0, 100] };
+const HUS = { L: [13, 58], C: [44, 63.5], R: [73, 58], t: 3.4, clip: [0, 100] };
+
 export const BREEDS = [
-  { id: "cavalier", name: "Cavalier", note: "Silky floppy ears", collar: { x: 50, y: 54, w: 36 },
+  { id: "cavalier", name: "Cavalier", note: "Silky floppy ears",
     coats: [
-      { id: "ruby-white", name: "Ruby and white", img: "cavalier-v1" },
-      { id: "tricolour", name: "Tricolour", img: "cavalier-tricolour-v1" },
-      { id: "black-tan", name: "Black and tan", img: "cavalier-black-tan-v1" },
+      { id: "ruby-white", name: "Ruby and white", img: "cavalier-v1", collar: { ...CAV, r: 1.0811 } },
+      { id: "tricolour", name: "Tricolour", img: "cavalier-tricolour-v1", collar: { ...CAV, r: 1.0774 } },
+      { id: "black-tan", name: "Black and tan", img: "cavalier-black-tan-v1",
+        collar: { L: [25, 52], C: [48, 55.5], R: [73, 52], t: 3.2, clip: [23, 75], r: 1.0884 } },
     ] },
-  { id: "labrador", name: "Labrador", note: "Soft round ears", collar: { x: 50, y: 56, w: 40 },
+  { id: "labrador", name: "Labrador", note: "Soft round ears",
     coats: [
-      { id: "golden", name: "Golden", img: "labrador-v1" },
-      { id: "chocolate", name: "Chocolate", img: "labrador-chocolate-v1" },
-      { id: "black", name: "Black", img: "labrador-black-v1" },
+      { id: "golden", name: "Golden", img: "labrador-v1", collar: { ...LAB, r: 1.1636 } },
+      { id: "chocolate", name: "Chocolate", img: "labrador-chocolate-v1", collar: { ...LAB, r: 1.17 } },
+      { id: "black", name: "Black", img: "labrador-black-v1", collar: { ...LAB, r: 1.1615 } },
     ] },
-  { id: "husky", name: "Husky", note: "Pointy ears, blue eyes", collar: { x: 45, y: 62, w: 44 },
+  { id: "husky", name: "Husky", note: "Pointy ears, blue eyes",
     coats: [
-      { id: "grey", name: "Grey", img: "husky-v1" },
-      { id: "black-white", name: "Black and white", img: "husky-black-white-v1" },
-      { id: "red", name: "Red", img: "husky-red-v1" },
+      { id: "grey", name: "Grey", img: "husky-v1", collar: { ...HUS, r: 1.4579 } },
+      { id: "black-white", name: "Black and white", img: "husky-black-white-v1", collar: { ...HUS, r: 1.4545 } },
+      { id: "red", name: "Red", img: "husky-red-v1", collar: { ...HUS, r: 1.4512 } },
     ] },
 ];
 
@@ -66,6 +76,23 @@ export const coatOf = (c) => byId(breedOf(c.breed).coats, c.coat) ?? breedOf(c.b
 export const sizeOf = (id) => byId(SIZES, id) ?? SIZES[1];
 export const collarOf = (id) => byId(COLLARS, id) ?? COLLARS[0];
 export const imageFor = (c) => `img/${coatOf(c).img}.webp`;
+
+// The collar's shape for one picture's fit, as SVG paths in a 0-100 box
+// stretched over the picture, plus where the round tag goes. The top edge is
+// a curve through L, C and R; the band is that curve and the same curve t lower.
+const num = (x) => +x.toFixed(3);
+export function collarShape(fit) {
+  const { L, C, R, t, r } = fit;
+  // Control point that makes the curve pass through C at its middle.
+  const cx = num(2 * C[0] - (L[0] + R[0]) / 2), cy = num(2 * C[1] - (L[1] + R[1]) / 2);
+  const lo = (y) => num(y + t);
+  const top = `M${L[0]} ${L[1]} Q${cx} ${cy} ${R[0]} ${R[1]}`;
+  const band = `${top} L${R[0]} ${lo(R[1])} Q${cx} ${lo(cy)} ${L[0]} ${lo(L[1])}Z`;
+  const bottom = `M${L[0]} ${lo(L[1])} Q${cx} ${lo(cy)} ${R[0]} ${lo(R[1])}`;
+  const size = num(1.1 * t * r); // % of width, so it stays round on any picture
+  return { top, band, bottom, clip: [...fit.clip],
+    tag: { left: num(C[0] - size / 2), top: num(C[1] + t * 0.85), size } };
+}
 
 // Names: 1 to 12 characters once spaces at the ends are removed. Letters
 // (accented ones too), numbers, spaces, hyphens and apostrophes. No emoji.

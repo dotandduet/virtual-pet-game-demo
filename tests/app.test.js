@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openGame, memoryStorage } from "./fake-page.js";
 import { SAVE_KEY, BROKEN_KEY, newSave } from "../app/save.js";
+import { coatOf, collarShape } from "../app/pets.js";
 
 // The game's message timers shouldn't keep the test run waiting.
 const realSetTimeout = globalThis.setTimeout;
@@ -80,30 +81,78 @@ test("making a puppy: 5 steps, then Home, and the puppy is saved", async () => {
   assert.equal(p.maker, null, "the half-made puppy is cleared once it's made");
 });
 
-test("the preview shows the right picture, size and collar spot, with no colours written into the page", async () => {
+test("the preview shows the right picture and size, with the collar fitted to that picture", async () => {
   const g = await openGame(() => memoryStorage());
   g.$("makeBtn").click();
   const pup = () => g.$("makerStage").firstElementChild;
   const img = () => pup().find((e) => e.tagName === "IMG");
   const collar = () => pup().find((e) => e.classList.contains("collar"));
+  const tag = () => collar().find((e) => e.classList.contains("tag"));
+  const clipId = () => collar().innerHTML.match(/<clipPath id="([^"]+)"/)[1];
   assert.equal(img().getAttribute("src"), "img/cavalier-v1.webp");
   assert.equal(pup().style.transform, "scale(0.9)");
   assert.equal(pup().getAttribute("aria-label"), "Ruby and white Cavalier, medium, red collar");
-  assert.ok(collar().classList.contains("col-red"));
-  assert.deepEqual([collar().style.left, collar().style.top, collar().style.width], ["32%", "51%", "36%"]);
+
+  // The collar is inside the puppy, so Size scales it with the picture.
+  assert.equal(collar().parent, pup());
+  assert.ok(collar().classList.contains("col-red"), "colour comes from the style sheet");
+  // Masked to the puppy's own outline, using the same picture.
+  assert.equal(collar().style.maskImage, 'url("img/cavalier-v1.webp")');
+  assert.equal(collar().style.webkitMaskImage, 'url("img/cavalier-v1.webp")');
+  // Band, edge lines and trim are this picture's fit (pets.js).
+  const s = collarShape(coatOf({ breed: "cavalier", coat: "ruby-white" }).collar);
+  for (const d of [s.band, s.top, s.bottom]) assert.ok(collar().innerHTML.includes(`d="${d}"`), d);
+  assert.match(collar().innerHTML, /<path d="[^"]+Z" fill="currentColor"\/>/, "band takes the class's colour");
+  assert.match(collar().innerHTML, /<rect x="24" y="0" width="50" height="100"\/>/, "trimmed under the ears");
+  assert.ok(collar().innerHTML.includes(`clip-path="url(#${clipId()})"`));
+  assert.deepEqual([tag().style.left, tag().style.top, tag().style.width, tag().style.marginTop],
+    ["47.097%", "56.72%", "3.805%", "-1.9025%"]);
+  const firstClip = clipId();
+
+  // Another coat of the same breed has its own fit.
+  g.$("next").click();
+  g.option("black-tan").click();
+  assert.equal(collar().style.maskImage, 'url("img/cavalier-black-tan-v1.webp")');
+  assert.ok(collar().innerHTML.includes(`d="${collarShape(coatOf({ breed: "cavalier", coat: "black-tan" }).collar).band}"`));
+  assert.match(collar().innerHTML, /<rect x="23" y="0" width="52" height="100"\/>/);
+  assert.notEqual(clipId(), firstClip, "each drawing has its own clip id");
+  g.$("back").click();
 
   g.option("husky").click();
   assert.equal(img().getAttribute("src"), "img/husky-v1.webp");
-  assert.deepEqual([collar().style.left, collar().style.top, collar().style.width], ["23%", "59%", "44%"]);
+  assert.ok(collar().innerHTML.includes('d="M13 58 Q45 69 73 58 L73 61.4 Q45 72.4 13 61.4Z"'));
+  assert.match(collar().innerHTML, /<rect x="0" y="0" width="100" height="100"\/>/, "Husky isn't trimmed");
+  assert.deepEqual([tag().style.left, tag().style.top, tag().style.width], ["41.273%", "66.39%", "5.453%"]);
   g.$("next").click(); g.$("next").click();
   g.option("small").click();
   assert.equal(pup().style.transform, "scale(0.8)");
+  assert.equal(collar().parent, pup(), "the collar shrinks with the picture");
   g.$("next").click();
+  g.option("teal").click();
+  assert.ok(collar().classList.contains("col-teal"));
+  assert.ok(!collar().classList.contains("col-red"));
   g.option("none").click();
   assert.equal(collar(), null, "No collar draws no collar");
+  assert.equal(pup().find((e) => e.classList.contains("tag")), null, "and no tag");
   assert.equal(pup().getAttribute("aria-label"), "Grey Husky, small, no collar");
-  // Nothing in the page uses style="" (the privacy lock would block it).
-  for (const e of g.$("s-maker").all()) assert.doesNotMatch(e.innerHTML, /style=/);
+});
+
+test("no inline style attribute in any markup the game makes (the privacy lock would block it)", async () => {
+  const g = await openGame(() => memoryStorage());
+  const check = () => {
+    for (const root of g.page.roots.values()) for (const e of root.all()) {
+      assert.doesNotMatch(e.innerHTML, /style\s*=/i, `${e.tagName} markup`);
+      assert.equal(e.getAttribute("style"), null, `${e.tagName} has no style attribute`);
+    }
+  };
+  g.$("makeBtn").click();
+  check(); // the preview with its collar
+  g.$("surprise").click(); // jumps to the name step with a full puppy
+  check();
+  g.$("next").click(); // Home, with the pattable puppy and its collar
+  assert.deepEqual(g.screen(), ["s-home"]);
+  assert.ok(g.$("homeStage").find((e) => e.classList.contains("collar")), "Home's puppy wears its collar");
+  check();
 });
 
 test("changing breed goes back to that breed's first coat", async () => {

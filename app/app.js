@@ -1,7 +1,7 @@
 // Build step 2: puppy maker and Home, using the picture puppies.
 // Build step 1: Welcome screen, saving, offline and Home Screen icon.
 import {
-  BREEDS, SIZES, COLLARS, STEPS, NAME_MAX, DEFAULT_CHOICES, breedOf, sizeOf, collarOf,
+  BREEDS, SIZES, COLLARS, STEPS, NAME_MAX, DEFAULT_CHOICES, breedOf, coatOf, sizeOf, collarOf, collarShape,
   imageFor, choose, checkMaker, checkPuppy, checkLevels, randomChoices, nameProblem,
   cleanName, makePuppy, newLevels, pat, puppyLabel, previewLabel,
 } from "./pets.js";
@@ -43,13 +43,38 @@ function make(tag, { cls, text, attrs } = {}, ...kids) {
 
 // ---------- The puppy picture on its rug, with the collar on top ----------
 
-const COLLAR_SVG = '<svg viewBox="0 0 100 30" aria-hidden="true" focusable="false">' +
-  '<path d="M4 6 Q50 26 96 6 L96 14 Q50 34 4 14Z" fill="currentColor" stroke="rgba(0,0,0,.18)" stroke-width="1"/>' +
-  '<circle cx="50" cy="25" r="5.5" fill="#F5C518" stroke="#D4A400" stroke-width="1.2"/></svg>';
+// The collar, fitted to this picture (fit in pets.js, from the collar mockup
+// the owner okayed). The layer covers the whole picture and is masked to the
+// puppy's own outline, so the band only shows on the puppy. Its colour comes
+// from a .col-* class (fill="currentColor"); the mask, tag spot and size are
+// set through element.style, which the privacy lock (CSP) allows.
+let clipCount = 0; // each drawing gets its own clip id, even for the same picture
+function collarEl(c, collar) {
+  const coat = coatOf(c), s = collarShape(coat.collar);
+  const clipId = `collar-clip-${coat.img}-${++clipCount}`;
+  const layer = make("span", { cls: `collar col-${collar.id}` });
+  const mask = `url("${imageFor(c)}")`;
+  layer.style.webkitMaskImage = mask;
+  layer.style.maskImage = mask;
+  layer.innerHTML =
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    `<defs><clipPath id="${clipId}"><rect x="${s.clip[0]}" y="0" width="${s.clip[1] - s.clip[0]}" height="100"/></clipPath></defs>` +
+    `<g clip-path="url(#${clipId})"><path d="${s.band}" fill="currentColor"/>` +
+    `<path d="${s.top}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<path d="${s.bottom}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` +
+    "</g></svg>";
+  const tag = make("i", { cls: "tag" });
+  tag.style.left = `${s.tag.left}%`;
+  tag.style.top = `${s.tag.top}%`;
+  tag.style.width = `${s.tag.size}%`;
+  tag.style.marginTop = `-${s.tag.size / 2}%`; // % of width: centres the round tag on its spot
+  layer.append(tag);
+  return layer;
+}
 
 // pattable: Home's puppy is a button you tap to pat; the maker's is a picture.
 function puppyEl(c, pattable) {
-  const breed = breedOf(c.breed), spot = breed.collar, collar = collarOf(c.collar);
+  const collar = collarOf(c.collar);
   const pup = make(pattable ? "button" : "div", { cls: "pup" });
   if (pattable) {
     pup.type = "button";
@@ -62,14 +87,7 @@ function puppyEl(c, pattable) {
   pup.append(make("span", { cls: "rug" })); // spans: a button may only hold inline parts
   const img = make("img", { attrs: { src: imageFor(c), alt: "", draggable: "false" } });
   pup.append(img);
-  if (collar.id !== "none") {
-    const band = make("span", { cls: `collar col-${collar.id}` });
-    band.style.left = `${spot.x - spot.w / 2}%`;
-    band.style.top = `${spot.y - 3}%`;
-    band.style.width = `${spot.w}%`;
-    band.innerHTML = COLLAR_SVG;
-    pup.append(band);
-  }
+  if (collar.id !== "none") pup.append(collarEl(c, collar)); // No collar draws nothing
   return pup;
 }
 
