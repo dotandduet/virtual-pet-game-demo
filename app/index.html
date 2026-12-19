@@ -19,14 +19,46 @@
 <body>
 <div class="phone">
 
-<!-- 1. WELCOME (matches the approved mockup) -->
-<main class="screen welcome on" id="s-welcome">
+<!-- 1. WELCOME -->
+<main class="screen welcome" id="s-welcome">
   <div class="spacer"></div>
   <h1>Your Puppy</h1>
   <p class="sub">Make a puppy that's all yours, then look after it.</p>
-  <div class="pupwrap" id="welcomePup" role="img" aria-label="A happy cartoon Cavalier puppy"></div>
+  <div class="pupwrap" id="welcomePup" role="img" aria-label="A happy cartoon Cavalier puppy"><img class="idle" src="img/cavalier-v1.webp" alt=""></div>
   <div class="spacer"></div>
   <button class="big" id="makeBtn" type="button">Make your puppy</button>
+</main>
+
+<!-- 2. PUPPY MAKER (matches the approved picture mockup) -->
+<main class="screen maker" id="s-maker" hidden>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <p class="steplab" id="steplab"></p>
+  <h1 id="makerTitle" tabindex="-1"></h1>
+  <div class="stage" id="makerStage"></div>
+  <div id="opts"></div>
+  <button class="surprise" id="surprise" type="button">&#127922; Surprise me</button>
+  <nav class="nav" aria-label="Steps"><div class="in">
+    <button class="btn alt" id="back" type="button">Back</button>
+    <button class="btn" id="next" type="button">Next</button>
+  </div></nav>
+</main>
+
+<!-- 3. HOME -->
+<main class="screen home" id="s-home" hidden>
+  <div class="top">
+    <h1 id="homeName" tabindex="-1"></h1>
+    <div class="coins" id="coins" role="img" aria-label="20 coins"><span class="coin"></span><span id="coinNum">20</span></div>
+    <button class="gear" id="gear" type="button" aria-label="Settings">&#9881;&#65039;</button>
+  </div>
+  <div class="bar" id="fullBar"><span class="lab" aria-hidden="true">&#129379; Fullness</span><div class="track" id="fullTrack" role="progressbar" aria-label="Fullness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="fill" id="fullFill"></div></div><span aria-hidden="true"><span class="warn">&#9888;&#65039; </span><span id="fullNum">80</span></span></div>
+  <div class="bar" id="happyBar"><span class="lab" aria-hidden="true">&#10084;&#65039; Happiness</span><div class="track" id="happyTrack" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="fill" id="happyFill"></div></div><span aria-hidden="true"><span class="warn">&#9888;&#65039; </span><span id="happyNum">80</span></span></div>
+  <div class="stage big-stage" id="homeStage"></div>
+  <div class="acts">
+    <button class="act" id="feedBtn" type="button"><span aria-hidden="true">&#129379;</span>Feed</button>
+    <button class="act" id="playBtn" type="button"><span aria-hidden="true">&#127934;</span>Play</button>
+    <button class="act" id="shopBtn" type="button"><span aria-hidden="true">&#128717;&#65039;</span>Shop</button>
+  </div>
+  <p class="note">Tap your puppy to pat it.</p>
 </main>
 
 </div>

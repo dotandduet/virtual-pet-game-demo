@@ -1,54 +1,216 @@
 // Checks on app.js in a pretend page (no browser needed). Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const APP_JS = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "app", "app.js")).href;
-let run = 0;
+import { openGame, memoryStorage } from "./fake-page.js";
+import { SAVE_KEY, BROKEN_KEY, newSave } from "../app/save.js";
 
 // The game's message timers shouldn't keep the test run waiting.
 const realSetTimeout = globalThis.setTimeout;
 globalThis.setTimeout = (fn, ms) => { const t = realSetTimeout(fn, ms); t.unref?.(); return t; };
 
-// A tiny stand-in for the page: just the elements and events app.js uses.
-function pretendPage(getStorage) {
-  const els = {};
-  const el = () => ({
-    textContent: "", innerHTML: "", firstElementChild: { classList: { add() {} } },
-    classList: { add() {}, remove() {} }, addEventListener() {},
-  });
-  globalThis.document = {
-    visibilityState: "visible",
-    getElementById: (id) => (els[id] ??= el()),
-    addEventListener() {},
-  };
-  globalThis.window = { addEventListener() {} };
-  Object.defineProperty(globalThis.window, "localStorage", { get: getStorage });
-  Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
-  return els;
-}
+const saved = (s) => JSON.parse(s.data[SAVE_KEY]);
+const NOW = new Date("2026-12-19T09:00:00Z");
+const PUPPY = { breed: "labrador", coat: "chocolate", size: "small", collar: "none", name: "Pip", madeAt: NOW.toISOString() };
+
+// ---------- Build step 1 ----------
 
 test("if Safari refuses storage, the game shows the 'won't save' message", async () => {
-  const els = pretendPage(() => { throw new Error("SecurityError"); });
-  await import(`${APP_JS}?run=${++run}`);
-  assert.match(els.toast.textContent, /won't let the game save/);
+  const g = await openGame(() => { throw new Error("SecurityError"); });
+  assert.match(g.$("toast").textContent, /won't let the game save/);
 });
 
-test("first open saves the new game straight away", async () => {
-  const data = {};
-  const storage = { getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = String(v); } };
-  const els = pretendPage(() => storage);
-  await import(`${APP_JS}?run=${++run}`);
-  assert.equal(Object.keys(data).length, 1);
-  assert.equal(JSON.parse(Object.values(data)[0]).wallet.coins, 20);
-  assert.equal(els.toast?.textContent ?? "", "", "no message on a normal first open");
+test("first open saves the new game straight away and shows Welcome", async () => {
+  const s = memoryStorage();
+  const g = await openGame(() => s);
+  assert.equal(Object.keys(s.data).length, 1);
+  assert.equal(saved(s).wallet.coins, 20);
+  assert.equal(g.$("toast").textContent, "", "no message on a normal first open");
+  assert.deepEqual(g.screen(), ["s-welcome"]);
 });
 
 test("if the game can read but not write (phone full), the first save shows the 'won't save' message", async () => {
-  const storage = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
-  const els = pretendPage(() => storage);
-  await import(`${APP_JS}?run=${++run}`);
-  assert.match(els.toast.textContent, /won't let the game save/);
+  const g = await openGame(() => memoryStorage({}, { failWrites: true }));
+  assert.match(g.$("toast").textContent, /won't let the game save/);
+});
+
+// ---------- Build step 2: puppy maker ----------
+
+test("making a puppy: 5 steps, then Home, and the puppy is saved", async () => {
+  const s = memoryStorage();
+  const g = await openGame(() => s);
+  g.$("makeBtn").click();
+  assert.deepEqual(g.screen(), ["s-maker"]);
+  assert.equal(g.$("steplab").textContent, "Step 1 of 5");
+  assert.equal(g.$("makerTitle").textContent, "Pick a breed");
+  assert.deepEqual(g.options().map((b) => b.textContent), ["CavalierSilky floppy ears", "LabradorSoft round ears", "HuskyPointy ears, blue eyes"]);
+
+  g.option("husky").click();
+  assert.equal(g.option("husky").getAttribute("aria-pressed"), "true");
+  assert.equal(g.option("cavalier").getAttribute("aria-pressed"), "false");
+  g.$("next").click();
+  assert.equal(g.$("makerTitle").textContent, "Pick a coat colour");
+  assert.deepEqual(g.options().map((b) => b.textContent), ["Grey", "Black and white", "Red"]);
+  g.option("red").click();
+  g.$("next").click();
+  assert.deepEqual(g.options().map((b) => b.textContent), ["Small", "Medium", "Big"]);
+  g.option("big").click();
+  g.$("next").click();
+  assert.equal(g.options().length, 9, "No collar and 8 colours");
+  assert.equal(g.option("none").getAttribute("aria-label"), "No collar");
+  g.option("teal").click();
+  assert.equal(g.$("collarName").textContent, "Teal");
+  g.$("next").click();
+  assert.equal(g.$("makerTitle").textContent, "Name your puppy");
+  assert.equal(g.$("next").disabled, true);
+
+  g.type("Luna!");
+  assert.match(g.$("nameErr").textContent, /only/);
+  assert.equal(g.$("next").disabled, true);
+  g.type("  Luna ");
+  assert.equal(g.$("nameErr").textContent, "");
+  assert.equal(g.$("next").textContent, "Meet Luna!");
+  g.$("next").click();
+
+  assert.deepEqual(g.screen(), ["s-home"]);
+  assert.equal(g.$("homeName").textContent, "Luna");
+  const p = saved(s);
+  assert.deepEqual({ ...p.puppy, madeAt: "x" }, { breed: "husky", coat: "red", size: "big", collar: "teal", name: "Luna", madeAt: "x" });
+  assert.equal(p.levels.fullness, 80);
+  assert.equal(p.levels.happiness, 80);
+  assert.equal(p.maker, null, "the half-made puppy is cleared once it's made");
+});
+
+test("the preview shows the right picture, size and collar spot, with no colours written into the page", async () => {
+  const g = await openGame(() => memoryStorage());
+  g.$("makeBtn").click();
+  const pup = () => g.$("makerStage").firstElementChild;
+  const img = () => pup().find((e) => e.tagName === "IMG");
+  const collar = () => pup().find((e) => e.classList.contains("collar"));
+  assert.equal(img().getAttribute("src"), "img/cavalier-v1.webp");
+  assert.equal(pup().style.transform, "scale(0.9)");
+  assert.equal(pup().getAttribute("aria-label"), "Ruby and white Cavalier, medium, red collar");
+  assert.ok(collar().classList.contains("col-red"));
+  assert.deepEqual([collar().style.left, collar().style.top, collar().style.width], ["32%", "51%", "36%"]);
+
+  g.option("husky").click();
+  assert.equal(img().getAttribute("src"), "img/husky-v1.webp");
+  assert.deepEqual([collar().style.left, collar().style.top, collar().style.width], ["23%", "59%", "44%"]);
+  g.$("next").click(); g.$("next").click();
+  g.option("small").click();
+  assert.equal(pup().style.transform, "scale(0.8)");
+  g.$("next").click();
+  g.option("none").click();
+  assert.equal(collar(), null, "No collar draws no collar");
+  assert.equal(pup().getAttribute("aria-label"), "Grey Husky, small, no collar");
+  // Nothing in the page uses style="" (the privacy lock would block it).
+  for (const e of g.$("s-maker").all()) assert.doesNotMatch(e.innerHTML, /style=/);
+});
+
+test("changing breed goes back to that breed's first coat", async () => {
+  const g = await openGame(() => memoryStorage());
+  g.$("makeBtn").click();
+  g.$("next").click();
+  g.option("black-tan").click();
+  g.$("back").click();
+  g.option("labrador").click();
+  g.$("next").click();
+  assert.equal(g.option("golden").getAttribute("aria-pressed"), "true");
+});
+
+test("Surprise me fills every step and jumps to the name, which can still be changed", async () => {
+  const s = memoryStorage();
+  const g = await openGame(() => s, { random: () => 0.5 });
+  g.$("makeBtn").click();
+  g.$("surprise").click();
+  assert.equal(g.$("makerTitle").textContent, "Name your puppy");
+  assert.ok(g.$("nameIn").value.length > 0);
+  assert.equal(g.$("next").disabled, false);
+  assert.equal(g.$("next").textContent, `Meet ${g.$("nameIn").value}!`);
+  const c = saved(s).maker.choices;
+  assert.notEqual(c.collar, "none");
+  g.type("Bear");
+  g.$("next").click();
+  assert.equal(saved(s).puppy.name, "Bear");
+});
+
+test("closing halfway: choices are kept and the game carries on from the same step", async () => {
+  const s = memoryStorage();
+  let g = await openGame(() => s);
+  g.$("makeBtn").click();
+  g.option("labrador").click();
+  g.$("next").click(); g.$("next").click(); g.$("next").click();
+  g.option("pink").click();
+  g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-maker"]);
+  assert.equal(g.$("makerTitle").textContent, "Pick a collar");
+  assert.equal(g.option("pink").getAttribute("aria-pressed"), "true");
+  g.$("back").click(); g.$("back").click(); g.$("back").click();
+  assert.equal(g.option("labrador").getAttribute("aria-pressed"), "true");
+  // Back on step 1 goes to Welcome; Make your puppy carries on with the same choices.
+  assert.equal(g.$("back").textContent, "Start");
+  g.$("back").click();
+  assert.deepEqual(g.screen(), ["s-welcome"]);
+  g.$("makeBtn").click();
+  assert.equal(g.option("labrador").getAttribute("aria-pressed"), "true");
+});
+
+// ---------- Build step 2: Home ----------
+
+test("reopening with a puppy goes straight to Home", async () => {
+  const save = { ...newSave(NOW), puppy: PUPPY, levels: { fullness: 70, happiness: 45, updatedAt: NOW.toISOString() } };
+  const g = await openGame(() => memoryStorage({ [SAVE_KEY]: JSON.stringify(save) }));
+  assert.deepEqual(g.screen(), ["s-home"]);
+  assert.equal(g.$("homeName").textContent, "Pip");
+  assert.equal(g.$("coinNum").textContent, "20");
+  assert.equal(g.$("coins").getAttribute("aria-label"), "20 coins");
+  assert.equal(g.$("fullNum").textContent, "70");
+  assert.equal(g.$("fullFill").style.width, "70%");
+  assert.equal(g.$("happyTrack").getAttribute("aria-valuetext"), "45 out of 100, low");
+  assert.ok(g.$("happyBar").classList.contains("low"), "a low level turns the bar orange");
+  const pup = g.$("homeStage").firstElementChild;
+  assert.equal(pup.tagName, "BUTTON");
+  assert.equal(pup.getAttribute("aria-label"), "Pip, Chocolate Labrador. Double tap to pat.");
+  assert.equal(pup.find((e) => e.tagName === "IMG").getAttribute("src"), "img/labrador-chocolate-v1.webp");
+});
+
+test("an old build-1 save with no puppy still opens, on Welcome", async () => {
+  const old = JSON.stringify(newSave(NOW)); // build 1 saves have puppy, maker and levels all null
+  const s = memoryStorage({ [SAVE_KEY]: old });
+  const g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-welcome"]);
+  assert.equal(g.$("toast").textContent, "");
+  assert.equal(s.data[SAVE_KEY], old, "opening doesn't change it");
+});
+
+test("patting the puppy: heart, bubble, hop and +5 happiness, saved", async () => {
+  const s = memoryStorage({ [SAVE_KEY]: JSON.stringify({ ...newSave(NOW), puppy: PUPPY, levels: { fullness: 80, happiness: 97, updatedAt: NOW.toISOString() } }) });
+  const g = await openGame(() => s);
+  const pup = g.$("homeStage").firstElementChild;
+  pup.click();
+  assert.equal(g.$("happyNum").textContent, "100");
+  assert.equal(saved(s).levels.happiness, 100);
+  assert.ok(g.$("homeStage").find((e) => e.classList.contains("heart")), "a heart pops up");
+  assert.ok(pup.classList.contains("hop"));
+  assert.ok(g.$("bubble").textContent.length > 0);
+  pup.click();
+  assert.equal(saved(s).levels.happiness, 100, "never above 100");
+});
+
+test("Feed, Play, Shop and Settings say they come in a later build", async () => {
+  const g = await openGame(() => memoryStorage({ [SAVE_KEY]: JSON.stringify({ ...newSave(NOW), puppy: PUPPY }) }));
+  for (const [id, what] of [["feedBtn", "Feed"], ["playBtn", "Play"], ["shopBtn", "Shop"], ["gear", "Settings"]]) {
+    g.$(id).click();
+    assert.equal(g.$("toast").textContent, `${what} comes in a later build.`);
+  }
+});
+
+test("a saved puppy that can't be read is kept aside as a copy, then the game starts on Welcome", async () => {
+  const bad = { ...newSave(NOW), puppy: { ...PUPPY, breed: "poodle" } };
+  const s = memoryStorage({ [SAVE_KEY]: JSON.stringify(bad) });
+  const g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-welcome"]);
+  assert.match(g.$("toast").textContent, /couldn't be read, so a copy was kept/);
+  const copies = Object.keys(s.data).filter((k) => k.startsWith(BROKEN_KEY));
+  assert.equal(copies.length, 1);
+  assert.equal(JSON.parse(s.data[copies[0]]).puppy.breed, "poodle");
 });

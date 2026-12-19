@@ -70,13 +70,42 @@ test("Home Screen settings: opens the game full screen from its own address", ()
   assert.match(read("index.html"), /name="apple-mobile-web-app-title" content="[^"]+"/);
 });
 
-test("accessibility: VoiceOver label, big button, Reduce Motion, language", () => {
+test("accessibility: VoiceOver labels, 44-point buttons, Reduce Motion, language", () => {
   const html = read("index.html");
   assert.match(html, /<html lang="en">/);
   assert.match(html, /id="welcomePup" role="img" aria-label="[^"]+"/, "puppy picture has a VoiceOver label");
   assert.match(html, /id="toast" role="status" aria-live="polite"/, "messages are read out by VoiceOver");
+  for (const bar of ["fullTrack", "happyTrack"]) {
+    assert.match(html, new RegExp(`id="${bar}" role="progressbar" aria-label="(Fullness|Happiness)"`), `${bar} is read out`);
+  }
+  assert.match(html, /id="coins" role="img" aria-label="[^"]+"/);
+  assert.match(html, /id="gear" type="button" aria-label="Settings"/);
   const css = read("styles.css");
-  const big = css.match(/\.big\{[^}]*min-height:(\d+)px/);
-  assert.ok(big && Number(big[1]) >= 44, "main button is at least 44 points tall");
+  // Every tap target stays at least 44 points, even with the smallest text size.
+  for (const cls of ["big", "btn", "card", "chip", "sw", "field", "surprise", "gear", "act"]) {
+    const rule = css.match(new RegExp(`\\.${cls}\\{([^}]*)\\}`));
+    assert.ok(rule, `.${cls} has a style`);
+    assert.match(rule[1], /(^|;)(min-height|height):max\(44px,/, `.${cls} is at least 44 points tall`);
+  }
+  for (const cls of ["sw", "gear"]) assert.match(css.match(new RegExp(`\\.${cls}\\{([^}]*)\\}`))[1], /(^|;)width:max\(44px,/, `.${cls} is at least 44 points wide`);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important\}\}/);
+});
+
+test("text follows the phone's text size (the owner uses large text)", () => {
+  const css = read("styles.css");
+  assert.match(css, /html\{font:-apple-system-body/, "base size comes from the phone");
+  assert.doesNotMatch(css, /font(-size)?:[^;}]*\d+px/, "no fixed pixel text sizes");
+});
+
+test("nothing is coloured or placed with style= in the page (the privacy lock blocks it)", () => {
+  assert.doesNotMatch(read("index.html"), /\sstyle=|<style/);
+  assert.doesNotMatch(read("app.js"), /style=|cssText|<style/);
+  assert.match(read("index.html"), /style-src 'self'; script-src 'self'/);
+});
+
+test("every collar colour has its colour in the style sheet", async () => {
+  const { COLLARS } = await import("../app/pets.js");
+  const css = read("styles.css");
+  for (const c of COLLARS.slice(1)) assert.match(css, new RegExp(`\\.col-${c.id}\\{--c:#[0-9A-Fa-f]{6}\\}`), c.id);
+  assert.match(css, /\.sw\.none\{/, "No collar swatch has its own look");
 });
