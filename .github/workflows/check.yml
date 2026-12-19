@@ -1,0 +1,17 @@
+# Free automatic check on every change: runs the game's tests on GitHub's
+# own Linux computers. It only reads the code; it publishes nothing.
+name: Check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
