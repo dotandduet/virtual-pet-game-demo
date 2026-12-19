@@ -48,7 +48,7 @@ test("unreadable saved data is kept aside, never deleted", () => {
     const r = loadSave(s, NOW);
     assert.equal(r.status, "recovered", junk);
     assert.equal(r.canSave, true);
-    assert.equal(s.data[BROKEN_KEY], junk);
+    assert.equal(s.data[`${BROKEN_KEY}.${NOW.toISOString()}`], junk);
     assert.equal(r.save.puppy, null);
   }
 });
@@ -84,4 +84,15 @@ test("if the browser refuses storage, the game says it can't save (never pretend
   const ok = openSave(() => fakeStorage(), NOW);
   assert.equal(ok.status, "new");
   assert.equal(ok.canSave, true);
+});
+
+test("a second unreadable save gets its own copy: the first copy is never overwritten", () => {
+  const s = fakeStorage({ [SAVE_KEY]: "{first bad" });
+  loadSave(s, NOW);
+  s.data[SAVE_KEY] = "{second bad";
+  loadSave(s, NOW);                                   // same moment
+  s.data[SAVE_KEY] = "{third bad";
+  loadSave(s, new Date("2026-12-20T09:00:00Z"));      // next day
+  const copies = Object.keys(s.data).filter((k) => k.startsWith(BROKEN_KEY)).map((k) => s.data[k]);
+  assert.deepEqual(copies.sort(), ["{first bad", "{second bad", "{third bad"]);
 });

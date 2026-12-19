@@ -20,6 +20,15 @@ export function newSave(now) {
   };
 }
 
+// A free name for a copy of unreadable data, e.g.
+// "virtual-pet-game.save.unreadable.2026-12-19T09:00:00.000Z".
+function brokenKeyFor(storage, now) {
+  const base = `${BROKEN_KEY}.${now.toISOString()}`;
+  let key = base;
+  for (let n = 2; storage.getItem(key) !== null; n++) key = `${base}.${n}`;
+  return key;
+}
+
 function looksLikeSave(s) {
   return s !== null && typeof s === "object" && !Array.isArray(s) &&
     Number.isInteger(s.version) && s.version >= 1 &&
@@ -46,9 +55,10 @@ export function loadSave(storage, now) {
   try { parsed = JSON.parse(raw); } catch { parsed = null; }
 
   if (!looksLikeSave(parsed)) {
-    // Never delete what we can't read: keep a copy aside first.
+    // Never delete what we can't read: keep a copy aside first, under its
+    // own name (with the time), so an older copy is never overwritten.
     try {
-      storage.setItem(BROKEN_KEY, raw);
+      storage.setItem(brokenKeyFor(storage, now), raw);
     } catch {
       // Couldn't keep a copy, so don't overwrite the original either.
       return { save: newSave(now), status: "recovered", canSave: false };
