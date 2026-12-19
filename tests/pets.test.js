@@ -192,3 +192,25 @@ test("names can't use the × and ÷ signs, but accented letters next to them sti
   for (const bad of ["Rex\u00D7", "\u00F7Bo", "A\u00D7B"]) assert.match(nameProblem(bad), /only/, bad);
   for (const ok of ["\u00D6la", "\u00D8ystein", "Zo\u00EB", "\u00F8", "Chlo\u00E9", "\u00C0\u00FF\u017F"]) assert.equal(nameProblem(ok), "", ok);
 });
+
+// The collar fits the owner okayed in the collar mockup (ai-videos/pets/collar-fit.json,
+// copied here so the check never reads outside the repo).
+const OKAYED_COLLAR_FITS = {
+  "cavalier-v1": { L: [25, 50.5], C: [49, 54], R: [73, 50.5], t: 3.2, clip: [24, 74] },
+  "cavalier-tricolour-v1": { L: [25, 50.5], C: [49, 54], R: [73, 50.5], t: 3.2, clip: [24, 74] },
+  "cavalier-black-tan-v1": { L: [25, 52], C: [48, 55.5], R: [73, 52], t: 3.2, clip: [23, 75] },
+  "labrador-v1": { L: [20, 51.5], C: [46, 57.5], R: [72, 51.5], t: 3.4, clip: [0, 100] },
+  "labrador-chocolate-v1": { L: [20, 51.5], C: [46, 57.5], R: [72, 51.5], t: 3.4, clip: [0, 100] },
+  "labrador-black-v1": { L: [20, 51.5], C: [46, 57.5], R: [72, 51.5], t: 3.4, clip: [0, 100] },
+  "husky-v1": { L: [13, 58], C: [44, 63.5], R: [73, 58], t: 3.4, clip: [0, 100] },
+  "husky-black-white-v1": { L: [13, 58], C: [44, 63.5], R: [73, 58], t: 3.4, clip: [0, 100] },
+  "husky-red-v1": { L: [13, 58], C: [44, 63.5], R: [73, 58], t: 3.4, clip: [0, 100] },
+};
+
+test("each of the 9 pictures keeps the collar fit the owner okayed in the mockup", () => {
+  const fits = Object.fromEntries(BREEDS.flatMap((b) => b.coats.map((c) => {
+    const { L, C, R, t, clip } = c.collar;
+    return [c.img, { L, C, R, t, clip }];
+  })));
+  assert.deepEqual(fits, OKAYED_COLLAR_FITS);
+});
