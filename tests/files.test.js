@@ -44,10 +44,39 @@ test("Home Screen icon and app settings are in place", () => {
 test("privacy: the game loads nothing from other websites and sends nothing", () => {
   for (const f of allFiles().filter((f) => /\.(html|js|css|webmanifest)$/.test(f))) {
     const text = read(f);
-    assert.doesNotMatch(text, /https?:\/\//, `${f} mentions a web address`);
+    // Catches http://, https://, ws:// and addresses written as //host.name
+    assert.doesNotMatch(text, /(?:https?:|wss?:)?\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+/i, `${f} mentions a web address`);
     assert.doesNotMatch(text, /XMLHttpRequest|sendBeacon|WebSocket|EventSource/, `${f} could send data`);
     if (f !== "sw.js") assert.doesNotMatch(text, /\bfetch\s*\(/, `${f} fetches something`);
   }
   // The page itself blocks anything not from its own address.
   assert.match(read("index.html"), /Content-Security-Policy" content="default-src 'self'/);
+});
+
+test("the privacy check would catch a hidden //host address", () => {
+  const re = /(?:https?:|wss?:)?\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+/i;
+  for (const bad of ['<script src="//cdn.example.com/x.js">', "url(//fonts.example.net/a.woff)", "https://a.b", "wss://x.y"]) {
+    assert.match(bad, re, bad);
+  }
+  for (const fine of ["// a comment", "// Build step 1", "a // b"]) assert.doesNotMatch(fine, re, fine);
+});
+
+test("Home Screen settings: opens the game full screen from its own address", () => {
+  const m = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(m.start_url, "./");
+  assert.equal(m.scope, "./");
+  assert.ok(m.name && m.short_name, "has a name");
+  assert.ok(m.icons.some((i) => i.purpose === "maskable"), "has a maskable icon");
+  assert.match(read("index.html"), /name="apple-mobile-web-app-title" content="[^"]+"/);
+});
+
+test("accessibility: VoiceOver label, big button, Reduce Motion, language", () => {
+  const html = read("index.html");
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /id="welcomePup" role="img" aria-label="[^"]+"/, "puppy picture has a VoiceOver label");
+  assert.match(html, /id="toast" role="status" aria-live="polite"/, "messages are read out by VoiceOver");
+  const css = read("styles.css");
+  const big = css.match(/\.big\{[^}]*min-height:(\d+)px/);
+  assert.ok(big && Number(big[1]) >= 44, "main button is at least 44 points tall");
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important\}\}/);
 });
