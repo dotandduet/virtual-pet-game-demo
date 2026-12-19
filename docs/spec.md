@@ -2,6 +2,7 @@
 
 Built from `docs/vision.md`. Every number below is a starting value we can tune after playtesting.
 Revised after the first fresh-eyes review (`docs/reviews/spec-review-1.md`).
+Updated for the free web-game plan (`docs/plan.md`, version 2): saving, offline, privacy and Android lines changed. No screens changed.
 
 ## Screens
 
@@ -77,7 +78,7 @@ Revised after the first fresh-eyes review (`docs/reviews/spec-review-1.md`).
 
 ## Data the app keeps
 
-All saved on the phone only. No account, no sign-in, no internet, no personal details.
+All saved on the phone only, in the browser's storage for the game's web address. No account, no sign-in, no personal details.
 
 - **Puppy:** breed, coat colour, eye colour, ear shape, size, collar colour, personality, name, date made.
 - **Puppy maker in progress:** choices so far and current step (only until the puppy is made).
@@ -86,29 +87,32 @@ All saved on the phone only. No account, no sign-in, no internet, no personal de
 - **Bag:** how many of each treat you have, and which toys you own.
 - **Settings:** sound and music on or off.
 
-**Saving:** after every action, and when the app goes to the background. Each save is written in full before it replaces the old one, so a crash mid-save can't lose your puppy. Saved in the app's normal storage, which your iPhone's iCloud backup includes. Deleting the app deletes the puppy unless the phone is restored from that backup.
+**Saving:** after every action, and when the game goes to the background. Each save is written in full in one go, so a crash mid-save can't lose your puppy; if a save fails, the old one stays. If saved data is ever unreadable, the game keeps a copy of it aside instead of deleting it, then starts fresh.
 
-**Privacy:** no analytics, no ads, no tracking, no third-party code, no internet.
+**Where it's saved:** in Safari's storage on this phone (or the browser's, on Android). It is **not** in iCloud backup. Clearing Safari's history and website data deletes the puppy. Safari can also clear a website's saved data if it isn't opened for about a week; adding the game to the Home Screen avoids that, and the game asks the browser to keep its data.
+
+**Offline:** after the first visit the game keeps a copy of itself on the phone, so it opens and plays with no signal.
+
+**Privacy:** no analytics, no ads, no tracking, no third-party code. The game only loads its own files from its own web address; it sends nothing anywhere. Cloudflare's optional web analytics stays off. Anyone with the link can open the game, but it shows nothing about the owner.
 
 ## Accessibility
 
-- Every button and tap area is at least 44 x 44 points (Apple's minimum), the gear included.
+- Every button and tap area is at least 44 x 44 points (Apple's minimum), the gear included, in the browser too.
 - Bars show icon, label and number, not just colour.
 - VoiceOver reads every button and the puppy, for example "Biscuit, playful Cavalier. Double tap to pat."
-- Follows the iPhone's **Reduce Motion** setting: shorter, calmer animations and no screen shake.
+- Follows the phone's **Reduce Motion** setting: shorter, calmer animations and no screen shake.
 
 ## Left out of version 1
 
 - Puppy growing up
 - Seeing or visiting friends' puppies, accounts, online anything
-- Android
 - More than one puppy
 - Notifications ("your puppy misses you")
 - More breeds (the other 3 come after version 1)
 - Changing your puppy's look after it's made (you can rename it)
 - Buying anything with real money, and ads
 - Mini-games beyond the simple play reaction
-- A separate backup or moving your puppy to a new phone (beyond the iPhone's normal iCloud backup)
+- A backup, or moving your puppy to a new phone or browser
 
 ## Note for the build
 

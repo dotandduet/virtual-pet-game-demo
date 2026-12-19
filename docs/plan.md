@@ -1,7 +1,7 @@
 # Plan: how we build and publish version 1
 
 Built from `docs/spec.md` and the approved mockups (`mockups/index.html`).
-Status: version 2, rewritten at the owner's request (free, in the browser first). Waiting on the owner's okay.
+Status: version 2, rewritten at the owner's request (free, in the browser first). The owner okayed it.
 
 ## What changed from version 1 of this plan
 
