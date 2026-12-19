@@ -36,10 +36,10 @@ h1{margin:0;text-align:center;font-size:1.6rem;font-weight:900;line-height:1.15}
 .steplab{margin:0;text-align:center;color:var(--soft);font-weight:700;font-size:.95rem}
 
 /* The puppy on its rug */
-.stage{position:relative;display:flex;justify-content:center;align-items:flex-end;background:linear-gradient(var(--wall) 0 68%,var(--floor) 68%);border-radius:1.6rem;padding:.75rem .5rem .9rem;overflow:hidden;min-height:15rem}
-.stage.big-stage{min-height:21rem}
-.pup{position:relative;display:block;padding:0;width:min(62%,15rem);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
-.stage.big-stage .pup{width:min(70%,18rem)}
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-end;background:linear-gradient(var(--wall) 0 68%,var(--floor) 68%);border-radius:1.6rem;padding:.75rem .5rem .9rem;overflow:hidden;min-height:min(15rem,48vh)}
+.stage.big-stage{min-height:min(21rem,56vh)}
+.pup{position:relative;display:block;padding:0;width:min(62%,15rem,38vh);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.stage.big-stage .pup{width:min(70%,18rem,46vh)}
 .pup img{display:block;width:100%;height:auto;position:relative;z-index:1;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .rug{position:absolute;left:-6%;right:-6%;bottom:-3%;height:16%;border-radius:50%;background:#FFF3E3;box-shadow:0 .35rem 0 rgba(150,90,50,.18)}
 .collar{position:absolute;inset:0;z-index:2;pointer-events:none;color:var(--c);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}

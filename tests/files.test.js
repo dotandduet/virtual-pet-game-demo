@@ -115,3 +115,13 @@ test("VoiceOver reads 'Surprise me', not the dice emoji (review of build step 2,
   const btn = html.match(/<button[^>]*id="surprise"[^>]*>([\s\S]*?)<\/button>/)[1];
   assert.equal(btn, '<span aria-hidden="true">&#127922;</span> Surprise me');
 });
+
+// Big text (the owner's yes, 19 Dec): the puppy area stops growing past part of the
+// screen, so the choices and Feed/Play/Shop stay in reach at the largest sizes.
+test("puppy area is capped by screen height at big text sizes", () => {
+  const css = readFileSync(new URL("../app/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.stage\{[^}]*min-height:min\(15rem,48vh\)/);
+  assert.match(css, /\.stage\.big-stage\{min-height:min\(21rem,56vh\)\}/);
+  assert.match(css, /\.pup\{[^}]*width:min\(62%,15rem,38vh\)/);
+  assert.match(css, /\.stage\.big-stage \.pup\{width:min\(70%,18rem,46vh\)\}/);
+});
