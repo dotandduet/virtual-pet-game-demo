@@ -1,18 +1,15 @@
 // Build step 1: Welcome screen, saving, offline and Home Screen icon.
 import { puppy } from "./puppy.js";
-import { loadSave, writeSave } from "./save.js";
+import { openSave, writeSave } from "./save.js";
 
 const $ = (id) => document.getElementById(id);
 
-let storage = null;
-try { storage = window.localStorage; } catch { storage = null; }
-
-const memoryOnly = { getItem: () => null, setItem: () => { throw new Error("no storage"); } };
-const game = loadSave(storage || memoryOnly, new Date());
+// If the browser refuses storage, status is "unavailable" and nothing is saved.
+const game = openSave(() => window.localStorage, new Date());
 
 function save() {
   if (!game.canSave) return false;
-  return writeSave(storage, game.save);
+  return writeSave(game.storage, game.save);
 }
 
 let toastTimer;
@@ -38,7 +35,7 @@ $("makeBtn").addEventListener("click", () => {
 if (game.status === "new") save();
 if (game.status === "recovered") toast("Your saved game couldn't be read, so a copy was kept and a new game started.", 6000);
 if (game.status === "newer") toast("Close and reopen the game to get the latest version.", 6000);
-if (!game.canSave && game.status === "unavailable") toast("This browser won't let the game save. Try Safari, not private browsing.", 6000);
+if (game.status === "unavailable") toast("This browser won't let the game save. Try Safari, not private browsing.", 6000);
 
 // Save when the game goes to the background.
 document.addEventListener("visibilitychange", () => {

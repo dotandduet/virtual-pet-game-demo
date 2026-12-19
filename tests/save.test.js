@@ -1,7 +1,7 @@
 // Checks for saving (app/save.js). Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadSave, writeSave, newSave, SAVE_KEY, BROKEN_KEY, SAVE_VERSION } from "../app/save.js";
+import { openSave, loadSave, writeSave, newSave, SAVE_KEY, BROKEN_KEY, SAVE_VERSION } from "../app/save.js";
 
 function fakeStorage(start = {}, { failWrites = false, failReads = false } = {}) {
   const data = { ...start };
@@ -72,4 +72,16 @@ test("blocked storage doesn't crash the game", () => {
   const r = loadSave(fakeStorage({}, { failReads: true }), NOW);
   assert.equal(r.status, "unavailable");
   assert.equal(r.canSave, false);
+});
+
+test("if the browser refuses storage, the game says it can't save (never pretends to)", () => {
+  const refused = openSave(() => { throw new Error("SecurityError"); }, NOW);
+  assert.equal(refused.status, "unavailable");
+  assert.equal(refused.canSave, false);
+  const missing = openSave(() => null, NOW);
+  assert.equal(missing.status, "unavailable");
+  assert.equal(missing.canSave, false);
+  const ok = openSave(() => fakeStorage(), NOW);
+  assert.equal(ok.status, "new");
+  assert.equal(ok.canSave, true);
 });

@@ -61,6 +61,16 @@ export function loadSave(storage, now) {
   return { save: parsed, status: "loaded", canSave: true };
 }
 
+// Opens the game from the browser's storage. getStorage returns the storage
+// (normally window.localStorage). If the browser refuses storage, or returns
+// none, the game still opens, but it says it can't save and never pretends to.
+export function openSave(getStorage, now) {
+  let storage = null;
+  try { storage = getStorage(); } catch { storage = null; }
+  if (!storage) return { storage: null, save: newSave(now), status: "unavailable", canSave: false };
+  return { storage, ...loadSave(storage, now) };
+}
+
 // Writes the whole save in one go. If the write fails (for example the
 // phone is full), the old save stays exactly as it was. Returns true or false.
 export function writeSave(storage, save) {
