@@ -12,7 +12,7 @@ Revised after the first fresh-eyes review (`docs/reviews/spec-review-1.md`).
 ### 2. Puppy maker
 - One choice per step, with a big live preview of the puppy at the top that updates as you tap.
 - Steps, in order:
-  1. Breed: 3 breeds in version 1. Suggested: Cavalier, Labrador, Husky (very different shapes, so they look clearly different). **The owner to confirm or swap.**
+  1. Breed: 3 breeds in version 1: Cavalier, Labrador, Husky (the owner confirmed; very different shapes, so they look clearly different).
   2. Coat colour: 6 colours
   3. Eye colour: brown, blue, green, amber
   4. Ear shape: floppy, pointy, round
