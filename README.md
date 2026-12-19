@@ -20,6 +20,6 @@ Each stage ends with the owner's okay before the next one starts.
 
 | Step | What | Status |
 |---|---|---|
-| 1. Skeleton | Welcome screen, saving, offline, Home Screen icon, automatic check (`app/`, `tests/`) | Built and tests pass; fresh-eyes review in progress. Not live. |
+| 1. Skeleton | Welcome screen, saving, offline, Home Screen icon, automatic check (`app/`, `tests/`) | Reviewed; all 9 findings fixed (`docs/reviews/build-1-review.md`), 23 tests pass. Fixes in second review; message wording waiting on the owner. Not live. |
 
 House rules for this project are in `AGENTS.md`.

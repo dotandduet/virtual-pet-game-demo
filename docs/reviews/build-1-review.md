@@ -21,4 +21,16 @@ Fine: atomic saves, newer-version saves never overwritten, saves on background, 
 
 ## What changed in response
 
-(Filled in as each fix is saved.)
+Each fix was saved as its own commit.
+
+1. Storage refused: the game now opens with saving off and shows the "won't let the game save" message (`openSave` in save.js). Tested in a pretend page.
+2. Unreadable saves: each copy gets its own name with the time, so no copy is ever overwritten. Tested.
+3. Offline on Cloudflare: the page is kept as `./` only, redirected answers are never kept, offline fallback uses `./`. New cache name.
+4. Weak signal: waits at most 3 seconds, then uses the copy; a late answer still refreshes the copy; `event.waitUntil` keeps the worker alive until it's saved. Tested in a pretend browser.
+5. Automatic check: runs only on pushes to `main` and `live`, cancels older runs on the same branch, 5-minute limit.
+6. The owner's deploy yes: Cloudflare settings and release rules written in `docs/plan.md`; each yes recorded in `docs/releases.md`.
+7. Messages not in the mockup: shown to the owner for her okay before go-live (no change yet).
+8. Step 2 heads-up: noted in the plan's build step 2.
+9. Test gaps: new tests for app.js, the service worker, a second bad save, `//host` and `ws://` addresses, Home Screen settings and accessibility. 23 tests, all pass.
+
+Next: a second fresh agent checks these fixes before the owner is asked to say yes to going live.
