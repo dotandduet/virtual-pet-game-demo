@@ -263,3 +263,46 @@ test("a saved puppy that can't be read is kept aside as a copy, then the game st
   assert.equal(copies.length, 1);
   assert.equal(JSON.parse(s.data[copies[0]]).puppy.breed, "poodle");
 });
+
+// ---------- Review of build step 2, finding 1 ----------
+
+test("if the copy of an unreadable puppy can't be stored, the game doesn't claim it was kept", async () => {
+  const bad = JSON.stringify({ ...newSave(NOW), puppy: { ...PUPPY, breed: "poodle" } });
+  const s = memoryStorage({ [SAVE_KEY]: bad }, { failWrites: true });
+  const g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-welcome"]);
+  assert.equal(g.$("toast").textContent, "Your saved game couldn't be read. It was left as it is, so this game won't save.");
+  assert.deepEqual(Object.keys(s.data), [SAVE_KEY], "no copy was stored");
+  assert.equal(s.data[SAVE_KEY], bad, "the old save is left exactly as it was");
+});
+
+test("if a whole unreadable save can't be copied, the game doesn't claim it was kept", async () => {
+  const s = memoryStorage({ [SAVE_KEY]: "{broken" }, { failWrites: true });
+  const g = await openGame(() => s);
+  assert.doesNotMatch(g.$("toast").textContent, /copy was kept/);
+  assert.match(g.$("toast").textContent, /left as it is, so this game won't save/);
+  assert.equal(s.data[SAVE_KEY], "{broken");
+});
+
+test("a newer version's puppy is kept as it is, and no puppy can be made that would never save", async () => {
+  const newer = JSON.stringify({ ...newSave(NOW), version: 2, puppy: { ...PUPPY, breed: "poodle" },
+    maker: { step: 2, choices: { breed: "husky", coat: "red", size: "big", collar: "red", name: "" } } });
+  const s = memoryStorage({ [SAVE_KEY]: newer });
+  const g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-welcome"], "not the half-made maker either");
+  assert.equal(g.$("toast").textContent, "Close and reopen the game to get the latest version.");
+  g.$("makeBtn").click();
+  assert.deepEqual(g.screen(), ["s-welcome"]);
+  assert.equal(g.$("toast").textContent, "Close and reopen the game to get the latest version.");
+  assert.deepEqual(Object.keys(s.data), [SAVE_KEY], "no copy made");
+  assert.equal(s.data[SAVE_KEY], newer, "the newer save is never changed");
+});
+
+test("a newer version's puppy that this version can show still opens on Home, unchanged", async () => {
+  const newer = JSON.stringify({ ...newSave(NOW), version: 2, puppy: PUPPY });
+  const s = memoryStorage({ [SAVE_KEY]: newer });
+  const g = await openGame(() => s);
+  assert.deepEqual(g.screen(), ["s-home"]);
+  g.$("homeStage").firstElementChild.click();
+  assert.equal(s.data[SAVE_KEY], newer);
+});

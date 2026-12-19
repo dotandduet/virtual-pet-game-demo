@@ -29,6 +29,9 @@ function toast(text, ms = 3200) {
 
 const CANT_SAVE = "This browser won't let the game save. Turn off private browsing, or try another browser.";
 const UNREADABLE = "Your saved game couldn't be read, so a copy was kept and a new game started.";
+// When even the copy can't be stored: the old save is left as it is and nothing overwrites it.
+const UNREADABLE_LEFT = "Your saved game couldn't be read. It was left as it is, so this game won't save.";
+const REOPEN = "Close and reopen the game to get the latest version.";
 
 // Small helper to make an element. Colours and positions are never written
 // into the page as text: the privacy lock (CSP) would block them.
@@ -219,6 +222,9 @@ function goStep(step) {
 }
 
 $("makeBtn").addEventListener("click", () => {
+  // A save from a newer version is never overwritten, so a puppy made here
+  // could never be saved: ask for the latest version instead.
+  if (game.status === "newer") return toast(REOPEN, 6000);
   // Carry on with any choices made before going back to Welcome.
   const kept = checkMaker(game.save.maker);
   startMaker(kept ?? { step: 0, choices: { ...DEFAULT_CHOICES } });
@@ -321,22 +327,29 @@ for (const [id, what] of [["feedBtn", "Feed"], ["playBtn", "Play"], ["shopBtn", 
 // ---------- Opening the game ----------
 
 // A saved puppy that can't be used is kept aside as a copy, never deleted.
-let unreadable = game.status === "recovered";
+// The message only says a copy was kept when it really was.
+let message = null;
+if (game.status === "recovered") message = game.canSave ? UNREADABLE : UNREADABLE_LEFT;
+let usablePuppy = false;
 if (game.save.puppy !== null && game.save.puppy !== undefined) {
   const p = checkPuppy(game.save.puppy);
   if (p) {
     game.save.puppy = p;
     game.save.levels = checkLevels(game.save.levels, now);
-  } else {
-    if (game.canSave && !keepCopy(game.storage, game.save, now)) game.canSave = false;
+    usablePuppy = true;
+  } else if (game.status !== "newer") {
+    // (A newer version's puppy is left exactly as it is: this version may
+    // just not know it yet, and the save is never overwritten.)
+    const kept = game.canSave && keepCopy(game.storage, game.save, now);
+    if (!kept) game.canSave = false;
     game.save.puppy = null;
     game.save.levels = null;
-    unreadable = true;
+    message = kept ? UNREADABLE : UNREADABLE_LEFT;
   }
 }
 
-const halfMade = game.save.puppy ? null : checkMaker(game.save.maker);
-if (game.save.puppy) showHome(false);
+const halfMade = game.save.puppy || game.status === "newer" ? null : checkMaker(game.save.maker);
+if (usablePuppy) showHome(false);
 else if (halfMade) startMaker(halfMade);
 else show("s-welcome");
 
@@ -344,8 +357,8 @@ else show("s-welcome");
 // not write (phone full, older private browsing), so if that first save
 // fails, say so instead of failing quietly.
 if (game.status === "new" && !save()) toast(CANT_SAVE, 6000);
-if (unreadable) toast(UNREADABLE, 6000);
-if (game.status === "newer") toast("Close and reopen the game to get the latest version.", 6000);
+if (message) toast(message, 6000);
+if (game.status === "newer") toast(REOPEN, 6000);
 if (game.status === "unavailable") toast(CANT_SAVE, 6000);
 
 // Save when the game goes to the background.
