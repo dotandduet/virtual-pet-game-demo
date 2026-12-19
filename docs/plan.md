@@ -40,13 +40,30 @@ No keys or passwords go in the code or the chat. Nothing to install.
 
 No screen changes, so no new mockups are needed. If any screen changes later, it gets a mockup and the owner's okay first.
 
+## Going live: how the owner's yes is kept
+
+Nothing in the code can stop a publish by itself, so these settings and rules do it. The owner sets the Cloudflare ones herself (with step-by-step help) and sends a screenshot so we can both check them. No keys or passwords are needed or shared.
+
+**Cloudflare Pages settings (checked before the first go-live):**
+- Connected to GitHub with access to the `virtual-pet-game` repo only.
+- Production branch: `live`.
+- Preview deployments: off ("None"), so `main` and other branches never get a public link.
+- Build command: none. Build output folder: `app`.
+- Web Analytics: off.
+
+**Release rules:**
+- Work is saved on `main`. The `live` branch moves only to a build the owner said yes to, by name (for example "yes to build 1").
+- Each yes is written in `docs/releases.md`: the build, the commit, the date, and what changed.
+- If anything changes after her yes, it needs a new yes.
+- GitHub's free plan can't lock the `live` branch on a private repo, so this rule lives here and in `AGENTS.md` (rule 4).
+
 ## Build order
 
 Small steps, one at a time. Each milestone follows the same loop:
 build to the approved mockup > automatic check > fresh-eyes review of the build > The owner sees findings and changes > The owner says yes > it goes live > The owner tries it.
 
 1. **Skeleton:** Welcome screen, saving, offline, Home Screen icon, the automatic check, and the Cloudflare `live` branch. Proves the whole path works before the game exists.
-2. **Puppy maker:** all 8 steps, Surprise me, keeps choices if you close halfway, saving.
+2. **Puppy maker:** all 8 steps, Surprise me, keeps choices if you close halfway, saving. Build note: the mockup colours its swatches with inline `style=`, which the game's privacy lock (CSP) blocks, so the real swatches get their colours from the style sheet instead.
 3. **Home:** puppy, Fullness and Happiness bars, pat, feed (kibble), play (ball), levels dropping over time, clock rules.
 4. **Coins and Shop:** earning rules, daily limit, treats and toys, the bag.
 5. **Personality and Settings:** playful, sleepy, cheeky; sound, rename, Start over.
