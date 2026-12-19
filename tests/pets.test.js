@@ -187,3 +187,8 @@ test("the collar band is built from the fit, as in the mockup", () => {
   const moved = collarShape({ ...coatOf({ breed: "husky", coat: "grey" }).collar, t: 5 });
   assert.equal(moved.bottom, "M13 63 Q45 74 73 63");
 });
+
+test("names can't use the × and ÷ signs, but accented letters next to them still work (review of build step 2, finding 5)", () => {
+  for (const bad of ["Rex\u00D7", "\u00F7Bo", "A\u00D7B"]) assert.match(nameProblem(bad), /only/, bad);
+  for (const ok of ["\u00D6la", "\u00D8ystein", "Zo\u00EB", "\u00F8", "Chlo\u00E9", "\u00C0\u00FF\u017F"]) assert.equal(nameProblem(ok), "", ok);
+});

@@ -97,7 +97,8 @@ export function collarShape(fit) {
 // Names: 1 to 12 characters once spaces at the ends are removed. Letters
 // (accented ones too), numbers, spaces, hyphens and apostrophes. No emoji.
 export const cleanName = (name) => String(name ?? "").trim();
-const NAME_OK = /^[A-Za-z0-9 '\u2019\-\u00C0-\u017F]+$/;
+// Accented letters: \u00C0-\u017F without the × and ÷ signs in that range.
+const NAME_OK = /^[A-Za-z0-9 '\u2019\-\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F]+$/;
 export function nameProblem(name) {
   const n = cleanName(name);
   if (!n) return "Give your puppy a name.";
